@@ -1,8 +1,8 @@
 /* Sube el número de CACHE al publicar cambios. */
 const PREFIJO = 'pateos-';
-const CACHE = PREFIJO + 'v3';
+const CACHE = PREFIJO + 'v4';
 const ARCHIVOS = [
-  './', './index.html', './manifest.json', './datos.js',
+  './', './index.html', './manifest.json', './datos.js', './videos.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png',
   './fonts/montserrat-latin-700-normal.woff2', './fonts/montserrat-latin-800-normal.woff2',
   './fonts/source-sans-3-latin-400-normal.woff2', './fonts/source-sans-3-latin-600-normal.woff2',
@@ -30,6 +30,8 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || !req.url.startsWith(self.registration.scope)) return;
+  /* Los videos van directo a la red: son pesados y necesitan peticiones por partes. */
+  if (req.url.startsWith(self.registration.scope + 'videos/')) return;
   const abrir = caches.open(CACHE);
   const red = abrir.then(c => fetch(req).then(res => {
     if (res.ok) return c.put(req, res.clone()).then(() => res);

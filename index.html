@@ -79,7 +79,24 @@ h3+.item{margin-top:10px}
 .cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
 .cats button{min-height:42px;padding:0 2px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:15px;font-weight:600}
 .cats button[aria-pressed="true"]{background:var(--txt);border-color:var(--txt);color:var(--bg)}
-.item{display:flex;gap:14px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:8px;cursor:pointer;min-height:60px}
+.item{display:flex;flex-direction:column;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:8px;min-height:60px}
+.fila-item{display:flex;gap:14px;align-items:flex-start;cursor:pointer}
+.ver{align-self:stretch;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card2);font-weight:700;color:var(--txt)}
+dialog{width:min(640px,100%);max-width:100%;max-height:100dvh;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--txt);padding:14px}
+dialog::backdrop{background:#000c}
+.visor-cab{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.visor-cab h2{margin:0;font-size:18px}
+#visor-cerrar{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--card2);font-size:18px}
+.angulos{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0}
+.angulos button{min-height:42px;border-radius:10px;border:1px solid var(--line);background:none;font-weight:600}
+.angulos button[aria-pressed="true"]{background:var(--txt);border-color:var(--txt);color:var(--bg)}
+.pantalla{aspect-ratio:4/3;max-height:55dvh;width:100%;background:#000;color:#fff;border-radius:12px;overflow:hidden;display:grid;place-items:center}
+.pantalla video,.pantalla iframe{width:100%;height:100%;border:0;object-fit:contain}
+.obra{text-align:center;padding:16px}
+.obra span{display:block;font-size:44px}
+.obra b{font:800 22px Montserrat,system-ui,sans-serif;color:#d2ab67}
+.obra p{margin:8px 0 0;color:#c9d0d6;font-size:15px}
+.codigo{margin:10px 0 0;font-size:12px;color:var(--sub);overflow-wrap:anywhere;user-select:all}
 .item input{appearance:none;-webkit-appearance:none;flex:none;margin:1px 0 0;width:28px;height:28px;border-radius:50%;border:2px solid var(--sub);display:grid;place-content:center;cursor:pointer}
 .item input:checked{background:var(--ok);border-color:var(--ok)}
 .item input:checked::after{content:"";width:7px;height:13px;margin-top:-3px;border:solid var(--bg);border-width:0 3px 3px 0;transform:rotate(45deg)}
@@ -144,6 +161,16 @@ details p{margin:0 0 8px}
   <div id="lista"></div>
 </main>
 
+<dialog id="visor" aria-labelledby="visor-titulo">
+  <div class="visor-cab">
+    <h2 id="visor-titulo"></h2>
+    <button type="button" id="visor-cerrar" aria-label="Cerrar">✕</button>
+  </div>
+  <div class="angulos" id="angulos" role="group" aria-label="Ángulo de la cámara"></div>
+  <div class="pantalla" id="pantalla"></div>
+  <p class="codigo" id="codigo"></p>
+</dialog>
+
 <footer class="wrap">
   <p id="estado" role="status"></p>
   <details id="ayuda">
@@ -158,6 +185,7 @@ details p{margin:0 0 8px}
 </footer>
 
 <script src="datos.js"></script>
+<script src="videos.js"></script>
 <script>
 /* Patadas: fila «Técnicas de pateo (BAL CHAGI)» del mapa GHA. No reordenar: el progreso se guarda por posición. */
 const co = (...pasos) => ({pasos});
@@ -228,6 +256,7 @@ const guardarPrefs = () => escribir(PREFS, {cinta:CINTAS[actual].id, acum:acumul
 
 const nombre = c => c.nombre + (c.av ? ' Av.' : '');
 const banda = c => `<span class="banda${c.av?' av':''}" style="--c:${c.color}" aria-hidden="true"></span>`;
+const slug = s => norm(s).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const frase = s => s === s.toUpperCase() ? s[0] + s.slice(1).toLowerCase() : s;
 const titulo = t => `<span class="nombre-combo">${esc(t)}</span>`;
 const pasos = p => `<span class="pasos">${p.map(x => `<span class="paso">${esc(x)}</span>`).join('')}</span>`;
@@ -237,12 +266,12 @@ function patadasDe(c){
   const variasCombos = c.combos.filter(x => x.pasos && !x.titulo).length > 1;
   let n = 0;
   return [
-    ...c.patadas.map(([es,ko],i) => ({key:`${c.id}:p${i}`, sec:'Técnicas', texto:`${es} ${ko}`, html:tecnica(es,ko)})),
+    ...c.patadas.map(([es,ko],i) => ({video:`${c.id}-patada-${slug(es)}`, nombre:es, key:`${c.id}:p${i}`, sec:'Técnicas', texto:`${es} ${ko}`, html:tecnica(es,ko)})),
     ...c.combos.map((x,i) => {
-      if (x.especial) return {key:`${c.id}:c${i}`, sec:'Patada especial', clase:'especial', texto:`patada especial ${x.especial}`,
+      if (x.especial) return {video:`${c.id}-patada-especial`, nombre:`Patada especial: ${x.especial}`, key:`${c.id}:c${i}`, sec:'Patada especial', clase:'especial', texto:`patada especial ${x.especial}`,
         html:titulo('★ ' + x.especial)};
       const t = x.titulo || (variasCombos ? `Combinación ${++n}` : '');
-      return {key:`${c.id}:c${i}`, sec:'Combinaciones', texto:`combinacion ${t} ${x.pasos.join(' ')}`,
+      return {video:`${c.id}-patada-combinacion-${i+1}`, nombre:t || 'Combinación de patadas', key:`${c.id}:c${i}`, sec:'Combinaciones', texto:`combinacion ${t} ${x.pasos.join(' ')}`,
         html:(t ? titulo(t) : '') + pasos(x.pasos)};
     })
   ];
@@ -253,15 +282,21 @@ function de(cat, i){
   const c = CINTAS[i];
   if (cat === 'patadas') return patadasDe(c);
   return MAPA[cat][i].map((x,n) => {
+    const nivel = i<4?0:i<7?1:2;
+    const video = cat === 'respiracion' ? `respiracion-${['basica','especial','avanzada'][nivel]}`
+      : cat === 'formas' ? `${c.id}-forma`
+      : cat === 'defensa' ? `defensa-${String(x.num).padStart(2,'0')}`
+      : x.pasos ? `${c.id}-${cat}-combinacion-${n+1}` : `${c.id}-${cat}-${slug(x.es)}`;
+    const base = {video, nombre: cat === 'defensa' ? `Defensa ${x.num}` : x.pasos && x.titulo ? x.titulo : frase(x.es)};
     const key = `${c.id}:${cat}:${n}`;
-    if (cat === 'respiracion') return {key:`resp:${i<4?0:i<7?1:2}`, sec:'', texto:`${x.es} ${x.ko} ${x.intro} ${x.pasos.join(' ')}`,
+    if (cat === 'respiracion') return {...base, key:`resp:${nivel}`, sec:'', texto:`${x.es} ${x.ko} ${x.intro} ${x.pasos.join(' ')}`,
       html:tecnica(frase(x.es), x.ko) + `<span class="desc">${esc(x.intro)}</span>` + pasos(x.pasos)};
-    if (cat === 'defensa') return {key, sec:x.grupo ? frase(x.grupo) : '', texto:`${x.num} ${x.grupo} ${x.es} ${x.desc}`,
+    if (cat === 'defensa') return {...base, key, sec:x.grupo ? frase(x.grupo) : '', texto:`${x.num} ${x.grupo} ${x.es} ${x.desc}`,
       html:`<span class="es${x.desc?'':' larga'}">${x.num}. ${esc(frase(x.es))}</span>` + (x.desc ? `<span class="desc">${esc(x.desc)}</span>` : '')};
-    if (cat === 'formas') return {key, sec:'', texto:`${x.es} ${x.pasos.join(' ')}`, html:tecnica(x.es) + pasos(x.pasos)};
-    if (x.pasos) return {key, sec:'Combinaciones', texto:`${x.titulo} ${x.pasos.join(' ')}`,
+    if (cat === 'formas') return {...base, key, sec:'', texto:`${x.es} ${x.pasos.join(' ')}`, html:tecnica(x.es) + pasos(x.pasos)};
+    if (x.pasos) return {...base, key, sec:'Combinaciones', texto:`${x.titulo} ${x.pasos.join(' ')}`,
       html:(x.titulo === 'Combinación' ? '' : titulo(x.titulo)) + pasos(x.pasos)};
-    return {key, sec:'Técnicas', texto:`${x.es} ${x.ko}`, html:tecnica(x.es, x.ko)};
+    return {...base, key, sec:'Técnicas', texto:`${x.es} ${x.ko}`, html:tecnica(x.es, x.ko)};
   });
 }
 
@@ -275,7 +310,7 @@ function htmlItems(items){
   for (const it of items){
     if (it.sec !== sec){ sec = it.sec; if (sec) out += `<h4>${esc(sec)}</h4>`; }
     const ok = aprendidas.has(it.key);
-    out += `<label class="item ${it.clase||''} ${ok?'ok':''}"><input type="checkbox" data-k="${it.key}" ${ok?'checked':''}><span class="cuerpo">${it.html}</span></label>`;
+    out += `<div class="item ${it.clase||''} ${ok?'ok':''}"><label class="fila-item"><input type="checkbox" data-k="${it.key}" ${ok?'checked':''}><span class="cuerpo">${it.html}</span></label><button type="button" class="ver" data-v="${it.video}" data-t="${esc(it.nombre)}">▶ Ver ejemplo</button></div>`;
   }
   return out;
 }
@@ -360,6 +395,39 @@ $('reset').addEventListener('click', () => {
   if (confirm('¿Borrar todo tu progreso?')) { aprendidas.clear(); escribir(KEY, []); pintar(); }
 });
 pintar();
+
+/* Ejemplos en video */
+const ANGULOS = [['frente','Frente'],['derecha','Lado derecho'],['izquierda','Lado izquierdo'],['atras','Atrás']];
+const visor = $('visor');
+let videoActual = '';
+function mostrarAngulo(id){
+  [...$('angulos').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.a === id));
+  const fuente = (typeof VIDEOS === 'object' && VIDEOS[videoActual] || {})[id];
+  const nombreAngulo = ANGULOS.find(a => a[0] === id)[1];
+  const yt = fuente && fuente.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|embed\/))([\w-]{11})/);
+  $('pantalla').innerHTML =
+    yt ? `<iframe src="https://www.youtube-nocookie.com/embed/${yt[1]}?rel=0" title="${nombreAngulo}" allow="fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>`
+    : fuente ? `<video src="${esc(fuente)}" controls playsinline loop preload="metadata"></video>`
+    : `<div class="obra"><span aria-hidden="true">🚧</span><b>En construcción</b><p>El video de este ejemplo (vista: ${nombreAngulo.toLowerCase()}) estará disponible pronto.</p></div>`;
+  const v = $('pantalla').querySelector('video');
+  if (v) v.addEventListener('error', () => { if (!v.isConnected) return; $('pantalla').innerHTML = '<div class="obra"><b>No se pudo cargar el video</b><p>Revisa tu conexión a internet.</p></div>'; });
+}
+function abrirVisor(codigo, titulo){
+  videoActual = codigo;
+  $('visor-titulo').textContent = titulo;
+  $('codigo').textContent = 'Código del video: ' + codigo;
+  visor.showModal();
+  mostrarAngulo('frente');
+  history.pushState({visor:true}, '');
+}
+$('angulos').innerHTML = ANGULOS.map(([id,n]) => `<button type="button" data-a="${id}">${n}</button>`).join('');
+$('angulos').addEventListener('click', e => { const b = e.target.closest('button'); if (b) mostrarAngulo(b.dataset.a); });
+$('lista').addEventListener('click', e => { const b = e.target.closest('.ver'); if (b) abrirVisor(b.dataset.v, b.dataset.t); });
+$('visor-cerrar').addEventListener('click', () => visor.close());
+visor.addEventListener('click', e => { if (e.target === visor) visor.close(); });
+visor.addEventListener('close', () => { $('pantalla').innerHTML = ''; if (history.state?.visor) history.back(); });
+/* El botón "atrás" del teléfono cierra el video, no la app. */
+addEventListener('popstate', () => { if (visor.open) visor.close(); });
 
 /* Instalación */
 const instalada = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
