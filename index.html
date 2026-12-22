@@ -125,13 +125,25 @@ dialog::backdrop{background:#000c}
 #saludo p{margin:0}
 #saludo-hora{font:800 21px/1.25 Montserrat,system-ui,sans-serif;overflow-wrap:anywhere}
 #saludo-frase{color:var(--sub)}
+#abrir-entreno{width:100%;min-height:56px;margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--oro);border-radius:14px;background:var(--card);padding:0 16px;font-weight:700;font-size:18px;text-align:left}
+#entreno{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--bg);color:var(--txt);overflow:auto}
+.entreno-barra{display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--line)}
+.entreno-barra h2{margin:0;font:800 20px/1.2 Montserrat,system-ui,sans-serif}
+#entreno-volver{flex:none;min-height:44px;border:1px solid var(--line);border-radius:999px;background:var(--card);padding:0 16px;font-weight:700}
+#entreno .obra{padding:60px 24px;text-align:center}
+#entreno .obra b{color:var(--oro)}
+#entreno .obra p{color:var(--sub)}
 .en-acceso #saludo,.en-acceso .selector,.en-acceso main,.en-acceso footer,.en-acceso .perfil{display:none}
 #acceso{padding-top:20px;padding-bottom:40px}
 #acceso h2{margin:0 0 12px;font-size:22px;font-weight:800}
 .campo{display:block;margin-bottom:12px;font-weight:700}
 .campo input{display:block;width:100%;min-height:48px;margin-top:4px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--txt);font:inherit;font-weight:400}
 .entrar{width:100%;min-height:50px;border:0;border-radius:12px;background:#c1121a;color:#fff;font-weight:700;font-size:18px}
-#f-cert{padding:10px}
+.foto-cert{border:0;padding:0;margin:0 0 10px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.foto-cert legend{font-weight:700;margin-bottom:4px}
+.foto-cert button{min-height:52px;border:2px solid var(--line);border-radius:12px;background:var(--card);font-weight:700}
+#foto-lista{color:var(--ok);font-weight:700;margin:0 0 10px}
+#foto-lista:empty{display:none}
 .ayuda-cert{color:var(--sub);font-size:14px;margin:-4px 0 10px}
 #aviso-cert{font-weight:700;margin:0 0 10px;min-height:1.4em}
 .entrar:disabled{opacity:.6}
@@ -154,7 +166,7 @@ details[open] summary::after{content:"▴"}
 details p{margin:0 0 8px}
 #estado{font-weight:600}
 #reset{background:none;border:0;color:var(--sub);text-decoration:underline;padding:0;min-height:44px}
-#carga{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:var(--bg);text-align:center;padding:20px;transition:opacity .3s;animation:carga-fin 0s 6s forwards}
+#carga{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:var(--bg);text-align:center;padding:20px;transition:opacity .3s;animation:carga-fin 0s 9s forwards}
 #carga img{width:128px;height:128px;border-radius:28px;animation:latido 1s ease-in-out infinite alternate}
 #carga p{margin:0;font-weight:700;font-size:19px;min-height:1.5em}
 #carga.fuera{opacity:0;pointer-events:none}
@@ -177,12 +189,16 @@ details p{margin:0 0 8px}
   const palabras = ['Calentando','Estirando','Entrenando','Cocinando','Cargando','Respirando','Meditando','Saludando al dojang',
     'Amarrando la cinta','Planchando el dobok','Barriendo el tatami','Afilando las patadas','Practicando caídas','Juntando el ki',
     'Contando hasta diez en coreano','Girando la cadera','Rompiendo tablas','Repasando formas','Despertando las rodillas',
-    'Ajustando la guardia','Buscando el equilibrio','Puliendo bloqueos','Rodando','Gritando ¡Hapki!','Hidratando','Enfocando'];
+    'Ajustando la guardia','Buscando el equilibrio','Puliendo bloqueos','Rodando','Gritando ¡Hapki!','Hidratando','Enfocando',
+    'Acomodando los tatamis','Desenredando la cinta','Ensayando el grito','Midiendo la distancia','Soltando los hombros',
+    'Activando el dan jun','Despegando el talón','Cargando la rodilla','Buscando el otro calcetín','Llenando la botella de agua',
+    'Recordando la forma','Contando las repeticiones','Haciendo la reverencia','Preparando las paletas'];
   const texto = document.getElementById('carga-texto'), caja = document.getElementById('carga');
   const otra = () => texto.textContent = palabras.splice(Math.floor(Math.random() * palabras.length), 1)[0] + '…';
   otra();
-  const paso = setInterval(otra, 600);
-  setTimeout(() => { clearInterval(paso); caja.classList.add('fuera'); setTimeout(() => caja.remove(), 350); }, 1800);
+  /* Tres frases de segundo y medio cada una: da tiempo de leerlas. */
+  const paso = setInterval(otra, 1500);
+  setTimeout(() => { clearInterval(paso); caja.classList.add('fuera'); setTimeout(() => caja.remove(), 350); }, 4450);
 })();
 </script>
 <header>
@@ -208,9 +224,14 @@ details p{margin:0 0 8px}
     <label class="campo de-alta">Edad
       <input type="number" id="f-edad" required min="3" max="99" inputmode="numeric">
     </label>
-    <label class="campo">Foto de tu certificado de grado
-      <input type="file" id="f-cert" accept="image/*" aria-describedby="cert-ayuda">
-    </label>
+    <fieldset class="foto-cert" aria-describedby="cert-ayuda">
+      <legend>Foto de tu certificado de grado</legend>
+      <button type="button" id="tomar">📷 Tomar foto</button>
+      <button type="button" id="elegir">📁 Subir archivo</button>
+      <input type="file" id="f-camara" accept="image/*" capture="environment" hidden>
+      <input type="file" id="f-cert" accept="image/*" hidden>
+    </fieldset>
+    <p id="foto-lista" role="status"></p>
     <p class="ayuda-cert" id="cert-ayuda">Tómala de frente, completa y con buena luz. Tu cinta sale del certificado; con cinta negra entras como maestro.</p>
     <p id="aviso-cert" role="status"></p>
     <button type="submit" class="entrar">Leer certificado y entrar</button>
@@ -221,7 +242,7 @@ details p{margin:0 0 8px}
 </section>
 
 <div class="perfil"><div class="wrap"><span id="quien"></span><span class="acciones"><button type="button" id="subir">Subir de cinta</button><button type="button" id="cambiar">Cambiar</button></span></div></div>
-<div class="wrap" id="saludo"><p id="saludo-hora"></p><p id="saludo-frase"></p></div>
+<div class="wrap" id="saludo"><p id="saludo-hora"></p><p id="saludo-frase"></p><button type="button" id="abrir-entreno">Entrenamientos <span aria-hidden="true">›</span></button></div>
 
 <nav class="selector" aria-label="Elegir cinta">
   <div class="wrap cintas" id="cintas"></div>
@@ -264,6 +285,12 @@ details p{margin:0 0 8px}
   <p>Tu progreso se guarda solo en este teléfono.</p>
   <button id="reset" type="button">Borrar mi progreso</button>
 </footer>
+
+<!-- Apartado aparte: ejercicios y tips. Por ahora en construcción. -->
+<dialog id="entreno" aria-labelledby="entreno-titulo">
+  <div class="entreno-barra"><button type="button" id="entreno-volver">‹ Volver</button><h2 id="entreno-titulo">Entrenamientos</h2></div>
+  <div class="obra"><span aria-hidden="true">🚧</span><b>En construcción</b><p>Aquí habrá algunos ejercicios, tips y más.</p></div>
+</dialog>
 
 <script src="datos.js"></script>
 <script src="videos.js"></script>
@@ -509,7 +536,7 @@ function mostrarAcceso(ver, subiendo = false){
   $('cancelar').hidden = !perfil;
   $('f-nombre').value = perfil?.nombre || '';
   $('f-edad').value = perfil?.edad || '';
-  $('f-cert').value = '';
+  quitarFoto();
   $('aviso-cert').textContent = '';
   scrollTo(0, 0);
 }
@@ -532,6 +559,17 @@ function entrar(p, nuevo){
   mostrarAcceso(false);
   pintar();
 }
+/* La foto puede salir de la cámara o de un archivo; vale la última elegida. */
+function quitarFoto(){ $('f-camara').value = $('f-cert').value = ''; $('foto-lista').textContent = ''; }
+[['tomar','f-camara','f-cert'], ['elegir','f-cert','f-camara']].forEach(([boton, campo, otro]) => {
+  $(boton).addEventListener('click', () => $(campo).click());
+  $(campo).addEventListener('change', () => {
+    if (!$(campo).files.length) return;
+    $(otro).value = '';
+    $('foto-lista').textContent = '✓ Foto lista. Toca «Leer certificado y entrar».';
+    $('aviso-cert').textContent = '';
+  });
+});
 const datosEscritos = () => ({nombre: $('f-nombre').value.trim(), edad: +$('f-edad').value});
 function guardarPerfil(p){ escribir(PERFIL, p); entrar(p, true); saludar(); }
 let leyendo = false;
@@ -542,7 +580,7 @@ function ocupado(si){
 $('form-acceso').addEventListener('submit', async e => {
   e.preventDefault();
   if (leyendo) return;
-  const p = datosEscritos(), foto = $('f-cert').files[0], aviso = t => $('aviso-cert').textContent = t;
+  const p = datosEscritos(), foto = $('f-camara').files[0] || $('f-cert').files[0], aviso = t => $('aviso-cert').textContent = t;
   if (p.nombre.split(/\s+/).length < 2) { aviso('Escribe tu nombre y al menos un apellido.'); return $('f-nombre').focus(); }
   if (!foto) return aviso('Elige o toma la foto de tu certificado.');
   ocupado(true);
@@ -556,7 +594,7 @@ $('form-acceso').addEventListener('submit', async e => {
   } catch (err) {
     aviso(err?.message || 'No se pudo leer la foto. Inténtalo de nuevo.');
   } finally {
-    $('f-cert').value = '';  /* la foto no se conserva */
+    quitarFoto();  /* la foto no se conserva */
     ocupado(false);
   }
 });
@@ -656,7 +694,13 @@ $('visor-cerrar').addEventListener('click', () => visor.close());
 visor.addEventListener('click', e => { if (e.target === visor) visor.close(); });
 visor.addEventListener('close', () => { $('pantalla').innerHTML = ''; if (history.state?.visor) history.back(); });
 /* El botón "atrás" del teléfono cierra el video, no la app. */
-addEventListener('popstate', () => { if (visor.open) visor.close(); });
+addEventListener('popstate', () => { if (visor.open) visor.close(); if (entreno.open) entreno.close(); });
+
+/* Entrenamientos: pantalla propia dentro de la app; "atrás" regresa a las cintas. */
+const entreno = $('entreno');
+$('abrir-entreno').addEventListener('click', () => { entreno.showModal(); history.pushState({entreno:true}, ''); });
+$('entreno-volver').addEventListener('click', () => entreno.close());
+entreno.addEventListener('close', () => { if (history.state?.entreno) history.back(); });
 
 /* Instalación */
 const instalada = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
