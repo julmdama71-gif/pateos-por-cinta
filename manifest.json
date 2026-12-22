@@ -1,0 +1,15 @@
+{
+  "name": "Técnicas de pateo por cinta",
+  "short_name": "Pateos",
+  "description": "Técnicas de pateo (Bal Chagi) por cinta, según el mapa GHA",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#121212",
+  "theme_color": "#111111",
+  "lang": "es",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

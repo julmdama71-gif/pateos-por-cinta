@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pateos">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>Técnicas de pateo por cinta</title>
+<style>
+  :root{--bg:#121212;--card:#1d1d1d;--txt:#f2f2f2;--sub:#a8a8a8;--line:#2e2e2e;--acc:#e0b13a;}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;}
+  header{padding:18px 16px 8px;position:sticky;top:0;background:var(--bg);z-index:5;border-bottom:1px solid var(--line)}
+  h1{margin:0;font-size:20px;letter-spacing:.3px}
+  .sub{margin:2px 0 10px;color:var(--sub);font-size:13px}
+  .cintas{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none}
+  .cintas::-webkit-scrollbar{display:none}
+  .belt{flex:0 0 auto;border:2px solid transparent;background:var(--card);color:var(--txt);border-radius:999px;padding:7px 12px;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:6px}
+  .belt .dot{width:14px;height:14px;border-radius:50%;border:1px solid #0008;display:inline-block}
+  .belt.on{border-color:var(--acc)}
+  .belt .av{font-size:10px;opacity:.75;margin-left:2px}
+  .controles{padding:10px 16px 4px;display:flex;flex-direction:column;gap:8px}
+  input[type=search]{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--txt);font-size:16px}
+  .chk{font-size:14px;color:var(--sub);display:flex;align-items:center;gap:8px}
+  .chk input{width:18px;height:18px}
+  .resumen{padding:6px 16px;color:var(--sub);font-size:13px}
+  main{padding:4px 16px 24px}
+  .grupo{margin-top:16px}
+  .grupo h2{font-size:15px;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+  .item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px;display:flex;gap:12px;align-items:flex-start}
+  .item.ok{opacity:.55}
+  .item input{margin-top:3px;width:20px;height:20px;flex:0 0 auto}
+  .item .es{font-size:16px;font-weight:600}
+  .item .ko{font-size:14px;color:var(--acc);margin-top:2px;font-style:italic}
+  .combo{white-space:normal;line-height:1.4}
+  .tag{display:inline-block;font-size:11px;color:#111;background:var(--acc);border-radius:6px;padding:1px 6px;margin-right:6px;font-style:normal;font-weight:700}
+  .vacio{color:var(--sub);text-align:center;padding:30px 0}
+  .aviso{margin:18px 0 6px;padding:12px;border-radius:10px;border:1px solid var(--line);color:var(--sub);font-size:12px;line-height:1.5}
+  footer{padding:0 16px 30px;color:var(--sub);font-size:12px;line-height:1.5}
+  .reset{background:none;border:none;color:var(--sub);text-decoration:underline;font-size:12px;cursor:pointer;padding:0}
+</style>
+</head>
+<body>
+<header>
+  <h1>Técnicas de pateo</h1>
+  <p class="sub">Bal Chagi · patadas por cinta</p>
+  <div class="cintas" id="cintas" role="tablist" aria-label="Cintas"></div>
+</header>
+
+<div class="controles">
+  <input type="search" id="buscar" placeholder="Buscar patada (ej. circular, dora)" autocomplete="off">
+  <label class="chk"><input type="checkbox" id="acum"> Ver acumulado (desde la blanca hasta esta cinta)</label>
+</div>
+<div class="resumen" id="resumen"></div>
+<main id="lista"></main>
+
+<footer>
+  <div class="aviso">
+    Fuente: Mapa de hapkido GHA, fila «Técnicas de pateo (BAL CHAGI)», transcripción verificada contra fotos (17-dic-2026).
+    Es material de referencia: la práctica debe ser guiada por el instructor. Los saltos y giros no se practican en niños de 3 a 5 años ni en adultos mayores.
+  </div>
+  <p><button class="reset" id="reset">Borrar mi progreso marcado</button></p>
+</footer>
+
+<script>
+/* ===== Datos: tabla «Técnicas de pateo (BAL CHAGI)» del mapa GHA ===== */
+const CINTAS = [
+  { id:'blanca', nombre:'Blanca', color:'#f4f4f4', av:false,
+    patadas:[
+      {es:'De elevación', ko:'Ap Cha Olgi'},
+      {es:'De frente', ko:'Ap Chagi'}],
+    combos:['COMBINACIÓN: Patada de elevación, patada al frente, patada al frente con la pierna de adelante'] },
+  { id:'amarilla', nombre:'Amarilla', color:'#ffd60a', av:false,
+    patadas:[
+      {es:'Circular', ko:'Pal Tng Chagi'},
+      {es:'De lado', ko:'Yop Chagi'},
+      {es:'Hacia atrás', ko:'Dwi Chagi'}],
+    combos:['COMBINACIÓN: Patada circular, patada hacia atrás, patada de lado'] },
+  { id:'naranja', nombre:'Naranja', color:'#ff8c00', av:false,
+    patadas:[
+      {es:'Creciente interna', ko:'Antari Chagi'},
+      {es:'Creciente externa', ko:'Pakatari Chagi'},
+      {es:'Patada descendente', ko:'Dro Chikgi'}],
+    combos:['COMBINACIÓN: Patada creciente interna, patada creciente externa, patada descendente interna, patada descendente externa'] },
+  { id:'naranja-av', nombre:'Naranja', color:'#ff8c00', av:true,
+    patadas:[
+      {es:'Patada de empuje con la planta', ko:'Biro Chagi'},
+      {es:'Giro – patada atrás', ko:'Dwi Dora Chagi'},
+      {es:'Patada de giro por abajo', ko:'Hadan Dolia Chagi'}],
+    combos:['COMBINACIÓN: Patada de empuje, giro y patada atrás, patada de giro por abajo'] },
+  { id:'verde', nombre:'Verde', color:'#2e9e4f', av:false,
+    patadas:[
+      {es:'De gancho con el talón', ko:'Kun Cho Ramki'},
+      {es:'Patada en 180 grados', ko:'Dora Chagi'},
+      {es:'Patada con giro de 360 grados', ko:'Hae Yon Chagi'}],
+    combos:['COMBINACIÓN: Patada circular, patada de 180°, patada de gancho, patada de 360°'] },
+  { id:'verde-av', nombre:'Verde', color:'#2e9e4f', av:true,
+    patadas:[
+      {es:'De tornado', ko:'I Dan Antari Chagi'},
+      {es:'De frente en el aire', ko:'I Dan Ap Chagi'}],
+    combos:['COMBINACIÓN: Patada al frente, patada al frente en el aire, patada de tornado directa, cambio de guardia, patada creciente interna y patada de tornado.'] },
+  { id:'azul', nombre:'Azul', color:'#1f5fbf', av:false,
+    patadas:[
+      {es:'Patada a la espinilla', ko:'Bitro Chagi'},
+      {es:'Patada interior a la espinilla', ko:'An Bitro Chagi'},
+      {es:'Patada exterior a la espinilla', ko:'Bakat Bitro Chagi'}],
+    combos:[
+      'COMBINACIÓN #1: Patada a la espinilla, patada al frente, patada de lado.',
+      'COMBINACIÓN #2: Patada interior a la espinilla, patada hacia atrás, giro y patada abajo.',
+      'COMBINACIÓN #3: Patada exterior a la espinilla, patada circular en el aire, patada de 180°.'] },
+  { id:'azul-av', nombre:'Azul', color:'#1f5fbf', av:true,
+    patadas:[
+      {es:'Circular en el aire', ko:'I Dan Pal Tng Chagi'},
+      {es:'Patada de lado en el aire', ko:'I Dan Yop Chagi'}],
+    combos:[
+      'COMBINACIÓN: Patada interior, patada circular, doble circular en el aire, cambio de guardia, patada de tornado con empeine, patada de 180°',
+      'PATADA ESPECIAL: Patada de lado en el aire'] },
+  { id:'roja', nombre:'Roja', color:'#c62828', av:false,
+    patadas:[
+      {es:'Rodillazo', ko:'Mureop Chikgi'},
+      {es:'Rodillazo en el aire', ko:'I Dan Mureop Chikgi'},
+      {es:'Patada de tijera', ko:'Kawi Pal Chagi'}],
+    combos:[
+      'COMBINACIÓN #1: Rodillazo, rodilla en el aire, patada de 360° directa, patada de 360°',
+      'COMBINACIÓN #2: Patada interior, patada de tijera, patada de 180°'] },
+  { id:'roja-av', nombre:'Roja', color:'#c62828', av:true,
+    patadas:[],
+    combos:[
+      'COMBINACIÓN #1: Patadas de 180° en 4 niveles (giro abajo, patada enmedio, patada a la altura de la cara, patada en el aire).',
+      'COMBINACIÓN #2: Patada de 180° con ambas piernas, patada de 360° en el aire, giro y patada abajo.',
+      'PATADA ESPECIAL: Patada de frente con ambas piernas'] }
+];
+
+/* ===== Estado ===== */
+const KEY = 'pateos.aprendidas.v1';
+let aprendidas = new Set();
+try { aprendidas = new Set(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch(e) {}
+let cintaIdx = 0;
+let acumulado = false;
+let filtro = '';
+
+const $ = id => document.getElementById(id);
+const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const guardar = () => localStorage.setItem(KEY, JSON.stringify([...aprendidas]));
+
+function nombreCinta(c){ return c.nombre + (c.av ? ' <span class="av">AV.</span>' : ''); }
+
+/* Barra de cintas */
+function pintarCintas(){
+  $('cintas').innerHTML = CINTAS.map((c,i) =>
+    `<button class="belt ${i===cintaIdx?'on':''}" role="tab" aria-selected="${i===cintaIdx}" data-i="${i}">
+       <span class="dot" style="background:${c.color}"></span>${nombreCinta(c)}
+     </button>`).join('');
+}
+
+/* Lista */
+function pintar(){
+  const q = norm(filtro.trim());
+  const cintas = acumulado ? CINTAS.slice(0, cintaIdx+1) : [CINTAS[cintaIdx]];
+  let total = 0, hechas = 0;
+  let html = '';
+
+  cintas.forEach(c => {
+    const items = [];
+    c.patadas.forEach((p,i) => items.push({key:c.id+':p'+i, tipo:'Patada', es:p.es, ko:p.ko}));
+    c.combos.forEach((t,i) => items.push({key:c.id+':c'+i, tipo:'', texto:t}));
+
+    const visibles = items.filter(it => {
+      if (!q) return true;
+      const hay = norm((it.es||'') + ' ' + (it.ko||'') + ' ' + (it.texto||''));
+      return hay.includes(q);
+    });
+    if (!visibles.length) return;
+
+    html += `<section class="grupo"><h2><span class="dot" style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${c.color};border:1px solid #0008"></span>Cinta ${nombreCinta(c)}</h2>`;
+    visibles.forEach(it => {
+      total++;
+      const ok = aprendidas.has(it.key);
+      if (ok) hechas++;
+      if (it.texto !== undefined) {
+        const m = it.texto.match(/^(COMBINACIÓN #\d+|COMBINACIÓN|PATADA ESPECIAL):\s*(.*)$/);
+        const etiqueta = m ? `<span class="tag">${esc(m[1].replace(/ #\d+/,''))}${m[1].match(/#\d+/)?' '+m[1].match(/#\d+/)[0]:''}</span>` : '';
+        const cuerpo = m ? m[2] : it.texto;
+        html += `<label class="item ${ok?'ok':''}">
+          <input type="checkbox" data-k="${it.key}" ${ok?'checked':''}>
+          <div class="combo">${etiqueta}${esc(cuerpo)}</div></label>`;
+      } else {
+        html += `<label class="item ${ok?'ok':''}">
+          <input type="checkbox" data-k="${it.key}" ${ok?'checked':''}>
+          <div><div class="es">${esc(it.es)}</div><div class="ko">${esc(it.ko)}</div></div></label>`;
+      }
+    });
+    html += `</section>`;
+  });
+
+  $('lista').innerHTML = html || `<p class="vacio">Ninguna técnica coincide con «${esc(filtro)}».</p>`;
+  $('resumen').textContent = total ? `${hechas} de ${total} marcadas en esta vista` : '';
+}
+
+/* Eventos */
+$('cintas').addEventListener('click', e => {
+  const b = e.target.closest('.belt'); if (!b) return;
+  cintaIdx = +b.dataset.i;
+  pintarCintas(); pintar();
+  window.scrollTo({top:0});
+});
+$('buscar').addEventListener('input', e => { filtro = e.target.value; pintar(); });
+$('acum').addEventListener('change', e => { acumulado = e.target.checked; pintar(); });
+$('lista').addEventListener('change', e => {
+  const k = e.target.dataset.k; if (!k) return;
+  e.target.checked ? aprendidas.add(k) : aprendidas.delete(k);
+  guardar(); pintar();
+});
+$('reset').addEventListener('click', () => {
+  if (confirm('¿Borrar todas tus marcas de progreso?')) { aprendidas.clear(); guardar(); pintar(); }
+});
+
+pintarCintas(); pintar();
+
+/* Instalable / sin conexión */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
