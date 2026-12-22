@@ -1,8 +1,11 @@
 /* Sube el número de CACHE al publicar cambios. */
 const PREFIJO = 'pateos-';
-const CACHE = PREFIJO + 'v6';
+const CACHE = PREFIJO + 'v7';
+/* El lector de certificados pesa varios MB: se guarda al usarlo, en una caché que no se borra al actualizar.
+   Cambiar el número solo si cambia algo de ocr/. */
+const LECTOR = 'lector-pateos-v1';
 const ARCHIVOS = [
-  './', './index.html', './manifest.json', './datos.js', './videos.js',
+  './', './index.html', './manifest.json', './datos.js', './videos.js', './certificado.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png',
   './fonts/montserrat-latin-700-normal.woff2', './fonts/montserrat-latin-800-normal.woff2',
   './fonts/source-sans-3-latin-400-normal.woff2', './fonts/source-sans-3-latin-600-normal.woff2',
@@ -32,6 +35,13 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET' || !req.url.startsWith(self.registration.scope)) return;
   /* Los videos van directo a la red: son pesados y necesitan peticiones por partes. */
   if (req.url.startsWith(self.registration.scope + 'videos/')) return;
+  if (req.url.startsWith(self.registration.scope + 'ocr/')) {
+    e.respondWith(caches.open(LECTOR).then(async c => await c.match(req) || fetch(req).then(res => {
+      if (res.ok) c.put(req, res.clone());
+      return res;
+    })));
+    return;
+  }
   const abrir = caches.open(CACHE);
   const red = abrir.then(c => fetch(req).then(res => {
     if (res.ok) return c.put(req, res.clone()).then(() => res);

@@ -121,21 +121,29 @@ dialog::backdrop{background:#000c}
 .vacio{color:var(--sub);text-align:center;padding:30px 0}
 #conteo{padding:0;margin:14px 0 0}
 
-.en-acceso .selector,.en-acceso main,.en-acceso footer,.en-acceso .perfil{display:none}
+#saludo{padding-top:14px}
+#saludo p{margin:0}
+#saludo-hora{font:800 21px/1.25 Montserrat,system-ui,sans-serif;overflow-wrap:anywhere}
+#saludo-frase{color:var(--sub)}
+.en-acceso #saludo,.en-acceso .selector,.en-acceso main,.en-acceso footer,.en-acceso .perfil{display:none}
 #acceso{padding-top:20px;padding-bottom:40px}
 #acceso h2{margin:0 0 12px;font-size:22px;font-weight:800}
 .campo{display:block;margin-bottom:12px;font-weight:700}
-.campo input,.campo select{display:block;width:100%;min-height:48px;margin-top:4px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--txt);font:inherit;font-weight:400}
-.roles{border:0;padding:0;margin:0 0 16px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.roles legend{font-weight:700;margin-bottom:4px}
-.roles label{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border:2px solid var(--line);border-radius:12px;background:var(--card);font-weight:700}
-.roles label:has(:checked){border-color:var(--txt);background:var(--card2)}
+.campo input{display:block;width:100%;min-height:48px;margin-top:4px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--txt);font:inherit;font-weight:400}
 .entrar{width:100%;min-height:50px;border:0;border-radius:12px;background:#c1121a;color:#fff;font-weight:700;font-size:18px}
+#f-cert{padding:10px}
+.ayuda-cert{color:var(--sub);font-size:14px;margin:-4px 0 10px}
+#aviso-cert{font-weight:700;margin:0 0 10px;min-height:1.4em}
+.entrar:disabled{opacity:.6}
+#blanca{width:100%;min-height:48px;margin-top:8px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-weight:700}
 #cancelar{width:100%;min-height:44px;margin-top:8px;border:0;background:none;color:var(--sub);text-decoration:underline}
 .privado{color:var(--sub);font-size:14px;text-align:center}
 .perfil{border-bottom:1px solid var(--line)}
-.perfil .wrap{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:46px}
+.perfil .wrap{flex-wrap:wrap;padding-top:4px;padding-bottom:4px;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:46px}
 #quien{font-weight:600;font-size:15px;min-width:0;overflow-wrap:anywhere}
+.acciones{flex:none;display:flex;gap:8px}
+.en-ascenso .de-alta{display:none}
+#subir{flex:none;min-height:40px;border:0;border-radius:999px;background:#c1121a;color:#fff;font-weight:700;padding:0 14px;font-size:14px}
 #cambiar{flex:none;min-height:40px;border:1px solid var(--line);border-radius:999px;background:var(--card);padding:0 14px;font-size:14px}
 footer{margin-top:28px;padding-bottom:calc(30px + env(safe-area-inset-bottom));color:var(--sub);font-size:14px;line-height:1.5}
 footer .nota{border-top:1px solid var(--line);padding-top:14px}
@@ -146,11 +154,37 @@ details[open] summary::after{content:"▴"}
 details p{margin:0 0 8px}
 #estado{font-weight:600}
 #reset{background:none;border:0;color:var(--sub);text-decoration:underline;padding:0;min-height:44px}
+#carga{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:var(--bg);text-align:center;padding:20px;transition:opacity .3s;animation:carga-fin 0s 6s forwards}
+#carga img{width:128px;height:128px;border-radius:28px;animation:latido 1s ease-in-out infinite alternate}
+#carga p{margin:0;font-weight:700;font-size:19px;min-height:1.5em}
+#carga.fuera{opacity:0;pointer-events:none}
+@keyframes latido{to{transform:scale(1.07)}}
+/* Si el script fallara, la pantalla se quita sola. */
+@keyframes carga-fin{to{visibility:hidden}}
+@media (prefers-reduced-motion:reduce){#carga img{animation:none}}
 @media (max-width:350px){.cats button{font-size:13px}.cinta{font-size:11px}.marca h1{font-size:16px}.marca p{font-size:12.5px}.marca img{width:36px;height:36px}.marca .wrap{gap:8px}#instalar{padding:0 11px;font-size:15px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
+<div id="carga" aria-hidden="true">
+  <img src="icons/icon-512.png" alt="" width="128" height="128">
+  <p id="carga-texto">Cargando…</p>
+</div>
+<script>
+/* Pantalla de arranque: palabras al azar, sin repetir, mientras se abre la app. */
+(() => {
+  const palabras = ['Calentando','Estirando','Entrenando','Cocinando','Cargando','Respirando','Meditando','Saludando al dojang',
+    'Amarrando la cinta','Planchando el dobok','Barriendo el tatami','Afilando las patadas','Practicando caídas','Juntando el ki',
+    'Contando hasta diez en coreano','Girando la cadera','Rompiendo tablas','Repasando formas','Despertando las rodillas',
+    'Ajustando la guardia','Buscando el equilibrio','Puliendo bloqueos','Rodando','Gritando ¡Hapki!','Hidratando','Enfocando'];
+  const texto = document.getElementById('carga-texto'), caja = document.getElementById('carga');
+  const otra = () => texto.textContent = palabras.splice(Math.floor(Math.random() * palabras.length), 1)[0] + '…';
+  otra();
+  const paso = setInterval(otra, 600);
+  setTimeout(() => { clearInterval(paso); caja.classList.add('fuera'); setTimeout(() => caja.remove(), 350); }, 1800);
+})();
+</script>
 <header>
   <div class="marca">
     <div class="wrap">
@@ -168,27 +202,26 @@ details p{margin:0 0 8px}
 <section class="wrap" id="acceso" hidden aria-labelledby="acceso-titulo">
   <form id="form-acceso" autocomplete="off">
     <h2 id="acceso-titulo">Entra a tu repaso</h2>
-    <label class="campo">Nombre
-      <input type="text" id="f-nombre" required maxlength="30" autocomplete="off">
+    <label class="campo de-alta">Nombre y apellidos
+      <input type="text" id="f-nombre" required maxlength="50" autocomplete="off" placeholder="Como aparece en tu certificado">
     </label>
-    <label class="campo">Edad
+    <label class="campo de-alta">Edad
       <input type="number" id="f-edad" required min="3" max="99" inputmode="numeric">
     </label>
-    <label class="campo">Cinta
-      <select id="f-cinta" required></select>
+    <label class="campo">Foto de tu certificado de grado
+      <input type="file" id="f-cert" accept="image/*" aria-describedby="cert-ayuda">
     </label>
-    <fieldset class="roles">
-      <legend>Soy</legend>
-      <label><input type="radio" name="rol" value="alumno" required> Alumno</label>
-      <label><input type="radio" name="rol" value="maestro"> Maestro</label>
-    </fieldset>
-    <button type="submit" class="entrar">Entrar</button>
+    <p class="ayuda-cert" id="cert-ayuda">Tómala de frente, completa y con buena luz. Tu cinta sale del certificado; con cinta negra entras como maestro.</p>
+    <p id="aviso-cert" role="status"></p>
+    <button type="submit" class="entrar">Leer certificado y entrar</button>
+    <button type="button" id="blanca" class="de-alta">Soy cinta blanca, aún sin certificado</button>
     <button type="button" id="cancelar" hidden>Cancelar</button>
-    <p class="privado">Sin correo ni contraseña. Tus datos se quedan solo en este teléfono.</p>
+    <p class="privado">La foto se lee dentro de tu teléfono: no se guarda ni se envía. Sin correo ni contraseña.</p>
   </form>
 </section>
 
-<div class="perfil"><div class="wrap"><span id="quien"></span><button type="button" id="cambiar">Cambiar</button></div></div>
+<div class="perfil"><div class="wrap"><span id="quien"></span><span class="acciones"><button type="button" id="subir">Subir de cinta</button><button type="button" id="cambiar">Cambiar</button></span></div></div>
+<div class="wrap" id="saludo"><p id="saludo-hora"></p><p id="saludo-frase"></p></div>
 
 <nav class="selector" aria-label="Elegir cinta">
   <div class="wrap cintas" id="cintas"></div>
@@ -234,6 +267,7 @@ details p{margin:0 0 8px}
 
 <script src="datos.js"></script>
 <script src="videos.js"></script>
+<script src="certificado.js"></script>
 <script>
 /* Patadas: fila «Técnicas de pateo (BAL CHAGI)» del mapa GHA. No reordenar: el progreso se guarda por posición. */
 const co = (...pasos) => ({pasos});
@@ -462,17 +496,21 @@ $('lista').addEventListener('change', e => {
 $('reset').addEventListener('click', () => {
   if (confirm('¿Borrar todo tu progreso?')) { aprendidas.clear(); escribir(claveProgreso(), []); pintar(); }
 });
-/* Acceso: sin correo ni contraseña, todo en el teléfono. No es una protección. */
-$('f-cinta').innerHTML = '<option value="">Elige tu cinta</option>' + CINTAS.map(c => `<option value="${c.id}">${nombre(c)}</option>`).join('');
-function mostrarAcceso(ver){
+/* Acceso: sin correo ni contraseña, todo en el teléfono. No es una protección:
+   el certificado solo se revisa por apariencia (ver certificado.js). */
+let ascenso = false;
+function mostrarAcceso(ver, subiendo = false){
+  ascenso = ver && subiendo;
+  document.body.classList.toggle('en-ascenso', ascenso);
+  $('acceso-titulo').textContent = ascenso ? 'Sube de cinta' : 'Entra a tu repaso';
   $('acceso').hidden = !ver;
   document.body.classList.toggle('en-acceso', ver);
   if (!ver) return;
   $('cancelar').hidden = !perfil;
   $('f-nombre').value = perfil?.nombre || '';
   $('f-edad').value = perfil?.edad || '';
-  $('f-cinta').value = perfil?.cinta || '';
-  document.querySelectorAll('[name=rol]').forEach(x => x.checked = x.value === perfil?.rol);
+  $('f-cert').value = '';
+  $('aviso-cert').textContent = '';
   scrollTo(0, 0);
 }
 function entrar(p, nuevo){
@@ -488,24 +526,104 @@ function entrar(p, nuevo){
   if (Array.isArray(guardado)) guardado.forEach(k => aprendidas.add(k));
   if (nuevo){ actual = CINTAS.findIndex(c => c.id === p.cinta); $('buscar').value = ''; guardarPrefs(); }
   actual = Math.min(actual, limite());
-  $('quien').textContent = `${p.nombre} · ${p.edad} años · ${p.rol === 'maestro' ? 'Maestro' : 'Alumno'} · ${nombre(CINTAS.find(c => c.id === p.cinta))}`;
+  $('quien').textContent = `${p.nombre} · ${p.edad} años · ${p.rol === 'maestro' ? `Maestro · Cinta negra ${p.grado}` : `Alumno · ${nombre(CINTAS.find(c => c.id === p.cinta))}`}`;
+  $('subir').hidden = p.rol === 'maestro';
   $('buscar').placeholder = p.rol === 'alumno' ? 'Buscar en tus cintas' : 'Buscar en toda la tabla';
   mostrarAcceso(false);
   pintar();
 }
-$('form-acceso').addEventListener('submit', e => {
+const datosEscritos = () => ({nombre: $('f-nombre').value.trim(), edad: +$('f-edad').value});
+function guardarPerfil(p){ escribir(PERFIL, p); entrar(p, true); saludar(); }
+let leyendo = false;
+function ocupado(si){
+  leyendo = si;
+  $('form-acceso').querySelectorAll('input,button').forEach(x => x.disabled = si);
+}
+$('form-acceso').addEventListener('submit', async e => {
   e.preventDefault();
-  const p = {nombre: $('f-nombre').value.trim(), edad: +$('f-edad').value, cinta: $('f-cinta').value,
-             rol: document.querySelector('[name=rol]:checked').value};
-  if (!p.nombre) return $('f-nombre').focus();
-  escribir(PERFIL, p);
-  entrar(p, true);
+  if (leyendo) return;
+  const p = datosEscritos(), foto = $('f-cert').files[0], aviso = t => $('aviso-cert').textContent = t;
+  if (p.nombre.split(/\s+/).length < 2) { aviso('Escribe tu nombre y al menos un apellido.'); return $('f-nombre').focus(); }
+  if (!foto) return aviso('Elige o toma la foto de tu certificado.');
+  ocupado(true);
+  aviso('Preparando el lector… la primera vez puede tardar y necesita internet.');
+  try {
+    const r = await CERTIFICADO.leer(foto, p.nombre, aviso);
+    if (!r.ok) return aviso(r.motivo);
+    if (ascenso && r.rol !== 'maestro' && CINTAS.findIndex(c => c.id === r.cinta) <= limite())
+      return aviso(`Ese certificado es de ${r.grado}: no es superior a tu cinta actual.`);
+    guardarPerfil({...p, cinta: r.cinta, rol: r.rol, grado: r.grado, cert: true});
+  } catch (err) {
+    aviso(err?.message || 'No se pudo leer la foto. Inténtalo de nuevo.');
+  } finally {
+    $('f-cert').value = '';  /* la foto no se conserva */
+    ocupado(false);
+  }
+});
+$('blanca').addEventListener('click', () => {
+  if (!$('form-acceso').reportValidity()) return;
+  guardarPerfil({...datosEscritos(), cinta: 'blanca', rol: 'alumno'});
 });
 $('cambiar').addEventListener('click', () => mostrarAcceso(true));
+$('subir').addEventListener('click', () => mostrarAcceso(true, true));
 $('cancelar').addEventListener('click', () => mostrarAcceso(false));
 const previo = leer(PERFIL, null);
-if (previo?.nombre && CINTAS.some(c => c.id === previo.cinta)) entrar(previo, false);
-else mostrarAcceso(true);
+/* Los accesos anteriores, con cinta elegida a mano, tienen que pasar por el certificado. */
+if (previo?.nombre && (previo.cert || previo.cinta === 'blanca' && previo.rol === 'alumno') && CINTAS.some(c => c.id === previo.cinta)) entrar(previo, false);
+else { perfil = null; mostrarAcceso(true); if (previo?.nombre) { $('f-nombre').value = previo.nombre; $('f-edad').value = previo.edad || ''; } }
+
+/* Saludo: según la hora, con una frase distinta cada vez que se abre la app. */
+const FRASES = [
+  '¿Qué entrenamos hoy?',
+  'El tatami te estaba esperando.',
+  'Una repetición más y sale.',
+  'Primero la técnica, después la fuerza.',
+  'Respira hondo y empieza.',
+  'Hoy es buen día para pulir una patada.',
+  'Cinta nueva se gana repasando la anterior.',
+  'Despacio también se avanza.',
+  '¿Listo para repasar tus formas?',
+  'La cadera primero; la pierna la sigue.',
+  'Un poco cada día rinde más que mucho un día.',
+  'Cae bien y te levantas mejor.',
+  'Que no se te olvide la guardia.',
+  'Vamos por esa lista, una casilla a la vez.',
+  '¿Ya calentaste? Tus rodillas preguntan.',
+  'El respeto entra primero al dojang.',
+  'Lo que ayer costaba, hoy sale mejor.',
+  'Mira, practica y vuelve a mirar.',
+  'Equilibrio: el secreto de la patada bonita.',
+  'Tu maestro lo va a notar.',
+  'Con calma, con control y con ganas.',
+  'El lado difícil también se entrena.',
+  'Cinco minutos de repaso ya cuentan.',
+  'Fuerza en el grito, calma en la cabeza.',
+  'Repasar es de cintas altas.',
+  '¿Otra vuelta a los golpes? Adelante.',
+  'La constancia pega más que el golpe.',
+  'Empieza por lo que menos te gusta.',
+  'Qué gusto verte de vuelta.',
+  '¡Hapki! Manos a la obra.'
+];
+const ULTIMA = 'pateos.frase.v1';
+function saludar(){
+  if (!perfil) return;
+  const h = new Date().getHours();
+  const hora = h >= 5 && h < 12 ? 'Buenos días' : h >= 12 && h < 19 ? 'Buenas tardes' : 'Buenas noches';
+  const antes = leer(ULTIMA, -1);
+  let i = Math.floor(Math.random() * FRASES.length);
+  if (i === antes) i = (i + 1) % FRASES.length;
+  escribir(ULTIMA, i);
+  $('saludo-hora').textContent = `${hora}, ${perfil.nombre.split(/\s+/)[0]}`;
+  $('saludo-frase').textContent = FRASES[i];
+}
+saludar();
+/* Una app instalada suele quedarse abierta de fondo: al volver tras un rato, saluda otra vez. */
+let oculta = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) oculta = Date.now();
+  else if (oculta && Date.now() - oculta > 10 * 60000) saludar();
+});
 
 /* Ejemplos en video */
 const ANGULOS = [['frente','Frente'],['derecha','Lado derecho'],['izquierda','Lado izquierdo'],['atras','Atrás']];
