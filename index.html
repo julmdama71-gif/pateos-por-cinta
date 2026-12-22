@@ -121,6 +121,22 @@ dialog::backdrop{background:#000c}
 .vacio{color:var(--sub);text-align:center;padding:30px 0}
 #conteo{padding:0;margin:14px 0 0}
 
+.en-acceso .selector,.en-acceso main,.en-acceso footer,.en-acceso .perfil{display:none}
+#acceso{padding-top:20px;padding-bottom:40px}
+#acceso h2{margin:0 0 12px;font-size:22px;font-weight:800}
+.campo{display:block;margin-bottom:12px;font-weight:700}
+.campo input,.campo select{display:block;width:100%;min-height:48px;margin-top:4px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--txt);font:inherit;font-weight:400}
+.roles{border:0;padding:0;margin:0 0 16px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.roles legend{font-weight:700;margin-bottom:4px}
+.roles label{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border:2px solid var(--line);border-radius:12px;background:var(--card);font-weight:700}
+.roles label:has(:checked){border-color:var(--txt);background:var(--card2)}
+.entrar{width:100%;min-height:50px;border:0;border-radius:12px;background:#c1121a;color:#fff;font-weight:700;font-size:18px}
+#cancelar{width:100%;min-height:44px;margin-top:8px;border:0;background:none;color:var(--sub);text-decoration:underline}
+.privado{color:var(--sub);font-size:14px;text-align:center}
+.perfil{border-bottom:1px solid var(--line)}
+.perfil .wrap{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:46px}
+#quien{font-weight:600;font-size:15px;min-width:0;overflow-wrap:anywhere}
+#cambiar{flex:none;min-height:40px;border:1px solid var(--line);border-radius:999px;background:var(--card);padding:0 14px;font-size:14px}
 footer{margin-top:28px;padding-bottom:calc(30px + env(safe-area-inset-bottom));color:var(--sub);font-size:14px;line-height:1.5}
 footer .nota{border-top:1px solid var(--line);padding-top:14px}
 details{margin:12px 0}
@@ -148,6 +164,31 @@ details p{margin:0 0 8px}
   </div>
   <div class="franja"></div>
 </header>
+
+<section class="wrap" id="acceso" hidden aria-labelledby="acceso-titulo">
+  <form id="form-acceso" autocomplete="off">
+    <h2 id="acceso-titulo">Entra a tu repaso</h2>
+    <label class="campo">Nombre
+      <input type="text" id="f-nombre" required maxlength="30" autocomplete="off">
+    </label>
+    <label class="campo">Edad
+      <input type="number" id="f-edad" required min="3" max="99" inputmode="numeric">
+    </label>
+    <label class="campo">Cinta
+      <select id="f-cinta" required></select>
+    </label>
+    <fieldset class="roles">
+      <legend>Soy</legend>
+      <label><input type="radio" name="rol" value="alumno" required> Alumno</label>
+      <label><input type="radio" name="rol" value="maestro"> Maestro</label>
+    </fieldset>
+    <button type="submit" class="entrar">Entrar</button>
+    <button type="button" id="cancelar" hidden>Cancelar</button>
+    <p class="privado">Sin correo ni contraseña. Tus datos se quedan solo en este teléfono.</p>
+  </form>
+</section>
+
+<div class="perfil"><div class="wrap"><span id="quien"></span><button type="button" id="cambiar">Cambiar</button></div></div>
 
 <nav class="selector" aria-label="Elegir cinta">
   <div class="wrap cintas" id="cintas"></div>
@@ -242,8 +283,11 @@ const escribir = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); }
 const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-const guardadas = leer(KEY, []);
-const aprendidas = new Set(Array.isArray(guardadas) ? guardadas : []);
+const PERFIL = 'pateos.perfil.v1';
+const aprendidas = new Set();
+let perfil = null;
+const claveProgreso = () => `${KEY}:${norm(perfil.nombre)}`;
+const limite = () => !perfil || perfil.rol === 'maestro' ? CINTAS.length - 1 : CINTAS.findIndex(c => c.id === perfil.cinta);
 const prefs = leer(PREFS, {});
 let actual = Math.max(0, CINTAS.findIndex(c => c.id === prefs.cinta));
 let acumulado = prefs.acum === true;
@@ -309,7 +353,8 @@ function de(cat, i){
 
 const abiertos = new Set(Array.isArray(prefs.abiertos) ? prefs.abiertos : []);
 const categorias = (cual = categoria) => cual === 'todo' ? CATS.slice(1) : CATS.filter(x => x.id === cual);
-const indices = () => acumulado ? [...CINTAS.keys()].slice(0, actual+1) : [actual];
+const visibles = () => [...CINTAS.keys()].slice(0, limite() + 1);
+const indices = () => acumulado ? visibles().slice(0, actual+1) : [actual];
 const claves = (i, cual) => categorias(cual).flatMap(x => de(x.id, i).map(it => it.key));
 const clavesVista = () => [...new Set(indices().flatMap(i => claves(i)))];
 
@@ -325,7 +370,7 @@ function htmlItems(items){
 
 function pintar(){
   const q = norm($('buscar').value.trim());
-  const cintas = q ? [...CINTAS.keys()] : indices();
+  const cintas = q ? visibles() : indices();
   const conTitulo = q || acumulado;
   const vistos = new Set();
   let html = '', n = 0;
@@ -347,7 +392,7 @@ function pintar(){
   if (q) $('lista').querySelectorAll('.forma').forEach(d => d.open = true);
   $('modo').hidden = $('cats').hidden = !!q;
   $('conteo').hidden = !q;
-  if (q) $('conteo').textContent = n ? `${n} resultado${n===1?'':'s'} en toda la tabla` : 'No hay nada que coincida.';
+  if (q) $('conteo').textContent = n ? `${n} resultado${n===1?'':'s'} ${perfil?.rol === 'alumno' ? 'hasta tu cinta' : 'en toda la tabla'}` : 'No hay nada que coincida.';
   $('avance').hidden = !!q;
   const c = CINTAS[actual];
   $('avance').innerHTML = `<div class="avance">${banda(c)}<div class="fila"><h2>${acumulado && actual ? 'Blanca → '+nombre(c) : 'Cinta '+nombre(c)}</h2><p id="texto-avance"></p></div><div class="barra"><i id="relleno"></i></div></div>`;
@@ -358,6 +403,7 @@ function pintar(){
 function marcar(){
   [...$('cintas').children].forEach((b,i) => {
     b.setAttribute('aria-pressed', i === actual);
+    b.hidden = i > limite();
     b.classList.toggle('completa', claves(i, 'todo').every(k => aprendidas.has(k)));
   });
   [...$('modo').children].forEach(b => b.setAttribute('aria-pressed', (b.dataset.acum === '1') === acumulado));
@@ -410,13 +456,56 @@ $('lista').addEventListener('change', e => {
   const k = e.target.dataset.k; if (!k) return;
   e.target.checked ? aprendidas.add(k) : aprendidas.delete(k);
   e.target.closest('.item').classList.toggle('ok', e.target.checked);
-  escribir(KEY, [...aprendidas]);
+  escribir(claveProgreso(), [...aprendidas]);
   marcar();
 });
 $('reset').addEventListener('click', () => {
-  if (confirm('¿Borrar todo tu progreso?')) { aprendidas.clear(); escribir(KEY, []); pintar(); }
+  if (confirm('¿Borrar todo tu progreso?')) { aprendidas.clear(); escribir(claveProgreso(), []); pintar(); }
 });
-pintar();
+/* Acceso: sin correo ni contraseña, todo en el teléfono. No es una protección. */
+$('f-cinta').innerHTML = '<option value="">Elige tu cinta</option>' + CINTAS.map(c => `<option value="${c.id}">${nombre(c)}</option>`).join('');
+function mostrarAcceso(ver){
+  $('acceso').hidden = !ver;
+  document.body.classList.toggle('en-acceso', ver);
+  if (!ver) return;
+  $('cancelar').hidden = !perfil;
+  $('f-nombre').value = perfil?.nombre || '';
+  $('f-edad').value = perfil?.edad || '';
+  $('f-cinta').value = perfil?.cinta || '';
+  document.querySelectorAll('[name=rol]').forEach(x => x.checked = x.value === perfil?.rol);
+  scrollTo(0, 0);
+}
+function entrar(p, nuevo){
+  perfil = p;
+  aprendidas.clear();
+  let guardado = leer(claveProgreso(), null);
+  if (!guardado){
+    /* El progreso marcado antes de existir el acceso pasa a la primera persona que entra. */
+    guardado = leer(KEY, []);
+    escribir(claveProgreso(), guardado);
+    try { localStorage.removeItem(KEY); } catch {}
+  }
+  if (Array.isArray(guardado)) guardado.forEach(k => aprendidas.add(k));
+  if (nuevo){ actual = CINTAS.findIndex(c => c.id === p.cinta); $('buscar').value = ''; guardarPrefs(); }
+  actual = Math.min(actual, limite());
+  $('quien').textContent = `${p.nombre} · ${p.edad} años · ${p.rol === 'maestro' ? 'Maestro' : 'Alumno'} · ${nombre(CINTAS.find(c => c.id === p.cinta))}`;
+  $('buscar').placeholder = p.rol === 'alumno' ? 'Buscar en tus cintas' : 'Buscar en toda la tabla';
+  mostrarAcceso(false);
+  pintar();
+}
+$('form-acceso').addEventListener('submit', e => {
+  e.preventDefault();
+  const p = {nombre: $('f-nombre').value.trim(), edad: +$('f-edad').value, cinta: $('f-cinta').value,
+             rol: document.querySelector('[name=rol]:checked').value};
+  if (!p.nombre) return $('f-nombre').focus();
+  escribir(PERFIL, p);
+  entrar(p, true);
+});
+$('cambiar').addEventListener('click', () => mostrarAcceso(true));
+$('cancelar').addEventListener('click', () => mostrarAcceso(false));
+const previo = leer(PERFIL, null);
+if (previo?.nombre && CINTAS.some(c => c.id === previo.cinta)) entrar(previo, false);
+else mostrarAcceso(true);
 
 /* Ejemplos en video */
 const ANGULOS = [['frente','Frente'],['derecha','Lado derecho'],['izquierda','Lado izquierdo'],['atras','Atrás']];

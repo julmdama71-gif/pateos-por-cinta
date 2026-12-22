@@ -1,6 +1,6 @@
 /* Sube el número de CACHE al publicar cambios. */
 const PREFIJO = 'pateos-';
-const CACHE = PREFIJO + 'v5';
+const CACHE = PREFIJO + 'v6';
 const ARCHIVOS = [
   './', './index.html', './manifest.json', './datos.js', './videos.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png',
