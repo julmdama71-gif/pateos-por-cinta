@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Patadas Hapkido por cinta",
-  "short_name": "Patadas",
-  "description": "Técnicas de pateo (Bal Chagi) por cinta, según el mapa GHA. Funciona sin internet.",
+  "name": "Hapkido por cintas",
+  "short_name": "Hapkido",
+  "description": "Mapa de Hapkido por cintas según GHA: técnicas, defensa personal, formas y respiración. Funciona sin internet.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

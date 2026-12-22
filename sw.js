@@ -1,8 +1,8 @@
 /* Sube el número de CACHE al publicar cambios. */
 const PREFIJO = 'pateos-';
-const CACHE = PREFIJO + 'v2';
+const CACHE = PREFIJO + 'v3';
 const ARCHIVOS = [
-  './', './index.html', './manifest.json',
+  './', './index.html', './manifest.json', './datos.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png',
   './fonts/montserrat-latin-700-normal.woff2', './fonts/montserrat-latin-800-normal.woff2',
   './fonts/source-sans-3-latin-400-normal.woff2', './fonts/source-sans-3-latin-600-normal.woff2',
