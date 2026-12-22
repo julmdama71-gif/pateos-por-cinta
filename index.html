@@ -721,7 +721,22 @@ function estado(){
 }
 addEventListener('online', estado); addEventListener('offline', estado);
 if ('serviceWorker' in navigator){
-  navigator.serviceWorker.register('sw.js').catch(() => {});
+  /* Actualización automática: al haber versión nueva se recarga sola, sin interrumpir a quien
+     está entrando o viendo un video; en ese caso espera a que la app quede de fondo. */
+  const habia = !!navigator.serviceWorker.controller;  /* en la primera visita no hay nada que actualizar */
+  let pendiente = false, recargando = false;
+  const recargar = () => {
+    if (!pendiente || recargando || leyendo) return;
+    if (!document.hidden && (!$('acceso').hidden || visor.open || entreno.open)) return;
+    recargando = true; location.reload();
+  };
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (habia) { pendiente = true; recargar(); } });
+  navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).then(reg => {
+    /* Una app instalada puede pasar días abierta de fondo: se busca versión nueva al volver a ella. */
+    const buscar = () => reg.update().catch(() => {});
+    document.addEventListener('visibilitychange', () => { if (document.hidden) recargar(); else { buscar(); recargar(); } });
+    addEventListener('online', buscar);
+  }).catch(() => {});
   navigator.serviceWorker.ready.then(() => { lista = true; estado(); });
 }
 </script>
