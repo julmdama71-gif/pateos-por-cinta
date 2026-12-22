@@ -1,25 +1,48 @@
-const CACHE = 'pateos-v1';
-const ARCHIVOS = ['./', './index.html', './manifest.json', './icon.svg'];
+/* Sube el número de CACHE al publicar cambios. */
+const PREFIJO = 'pateos-';
+const CACHE = PREFIJO + 'v2';
+const ARCHIVOS = [
+  './', './index.html', './manifest.json',
+  './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png',
+  './fonts/montserrat-latin-700-normal.woff2', './fonts/montserrat-latin-800-normal.woff2',
+  './fonts/source-sans-3-latin-400-normal.woff2', './fonts/source-sans-3-latin-600-normal.woff2',
+  './fonts/source-sans-3-latin-700-normal.woff2'
+];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARCHIVOS)).then(() => self.skipWaiting()));
+  e.waitUntil(
+    caches.open(CACHE)
+      .then(c => c.addAll(ARCHIVOS.map(u => new Request(u, {cache: 'reload'}))))
+      .then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener('activate', e => {
+  /* Solo borra cachés de esta app: el dominio github.io se comparte entre proyectos. */
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k.startsWith(PREFIJO) && k !== CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
 
+/* Responde al instante desde la caché y actualiza en segundo plano. */
 self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET') return;
-  e.respondWith(
-    caches.match(e.request).then(hit => hit || fetch(e.request).then(res => {
-      const copia = res.clone();
-      caches.open(CACHE).then(c => c.put(e.request, copia));
-      return res;
-    }).catch(() => caches.match('./index.html')))
-  );
+  const req = e.request;
+  if (req.method !== 'GET' || !req.url.startsWith(self.registration.scope)) return;
+  const abrir = caches.open(CACHE);
+  const red = abrir.then(c => fetch(req).then(res => {
+    if (res.ok) return c.put(req, res.clone()).then(() => res);
+    return res;
+  }));
+  e.waitUntil(red.catch(() => {}));
+  e.respondWith(abrir.then(async c => {
+    const guardado = await c.match(req, {ignoreSearch: true});
+    if (guardado) return guardado;
+    try { return await red; }
+    catch (err) {
+      if (req.mode === 'navigate') return c.match('./index.html');
+      throw err;
+    }
+  }));
 });

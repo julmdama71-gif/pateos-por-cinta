@@ -3,228 +3,327 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#111111">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Pateos">
-<link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon.svg">
 <title>Técnicas de pateo por cinta</title>
+<meta name="description" content="Patadas de Hapkido (Bal Chagi) por cinta: nombres en español y coreano, combinaciones y tu progreso. Funciona sin internet.">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark light">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Patadas">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preload" href="fonts/source-sans-3-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-  :root{--bg:#121212;--card:#1d1d1d;--txt:#f2f2f2;--sub:#a8a8a8;--line:#2e2e2e;--acc:#e0b13a;}
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;}
-  header{padding:18px 16px 8px;position:sticky;top:0;background:var(--bg);z-index:5;border-bottom:1px solid var(--line)}
-  h1{margin:0;font-size:20px;letter-spacing:.3px}
-  .sub{margin:2px 0 10px;color:var(--sub);font-size:13px}
-  .cintas{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none}
-  .cintas::-webkit-scrollbar{display:none}
-  .belt{flex:0 0 auto;border:2px solid transparent;background:var(--card);color:var(--txt);border-radius:999px;padding:7px 12px;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:6px}
-  .belt .dot{width:14px;height:14px;border-radius:50%;border:1px solid #0008;display:inline-block}
-  .belt.on{border-color:var(--acc)}
-  .belt .av{font-size:10px;opacity:.75;margin-left:2px}
-  .controles{padding:10px 16px 4px;display:flex;flex-direction:column;gap:8px}
-  input[type=search]{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--txt);font-size:16px}
-  .chk{font-size:14px;color:var(--sub);display:flex;align-items:center;gap:8px}
-  .chk input{width:18px;height:18px}
-  .resumen{padding:6px 16px;color:var(--sub);font-size:13px}
-  main{padding:4px 16px 24px}
-  .grupo{margin-top:16px}
-  .grupo h2{font-size:15px;margin:0 0 8px;display:flex;align-items:center;gap:8px}
-  .item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px;display:flex;gap:12px;align-items:flex-start}
-  .item.ok{opacity:.55}
-  .item input{margin-top:3px;width:20px;height:20px;flex:0 0 auto}
-  .item .es{font-size:16px;font-weight:600}
-  .item .ko{font-size:14px;color:var(--acc);margin-top:2px;font-style:italic}
-  .combo{white-space:normal;line-height:1.4}
-  .tag{display:inline-block;font-size:11px;color:#111;background:var(--acc);border-radius:6px;padding:1px 6px;margin-right:6px;font-style:normal;font-weight:700}
-  .vacio{color:var(--sub);text-align:center;padding:30px 0}
-  .aviso{margin:18px 0 6px;padding:12px;border-radius:10px;border:1px solid var(--line);color:var(--sub);font-size:12px;line-height:1.5}
-  footer{padding:0 16px 30px;color:var(--sub);font-size:12px;line-height:1.5}
-  .reset{background:none;border:none;color:var(--sub);text-decoration:underline;font-size:12px;cursor:pointer;padding:0}
+@font-face{font-family:Montserrat;font-weight:700;font-display:swap;src:url(fonts/montserrat-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Montserrat;font-weight:800;font-display:swap;src:url(fonts/montserrat-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:"Source Sans 3";font-weight:400;font-display:swap;src:url(fonts/source-sans-3-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Source Sans 3";font-weight:600;font-display:swap;src:url(fonts/source-sans-3-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Source Sans 3";font-weight:700;font-display:swap;src:url(fonts/source-sans-3-latin-700-normal.woff2) format("woff2")}
+:root{
+  --bg:#0d0e11;--card:#181a1f;--card2:#21242b;--txt:#f5f6f7;--sub:#aab4bd;--line:#2d3139;
+  --oro:#d2ab67;--rojo:#ed1c24;--ok:#4cc474;
+}
+@media (prefers-color-scheme:light){
+  :root{--bg:#f4f6f7;--card:#fff;--card2:#eceff1;--txt:#14171b;--sub:#4d5d68;--line:#d8dee3;--oro:#765515;--rojo:#c1121a;--ok:#177a3b}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--txt);font:400 17px/1.4 "Source Sans 3",system-ui,sans-serif}
+.wrap{max-width:640px;margin:0 auto;padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
+h1,h2,h3,.titulo{font-family:Montserrat,system-ui,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--oro);outline-offset:2px}
+
+.marca{background:#000;color:#fff;padding:calc(14px + env(safe-area-inset-top)) 0 14px}
+.marca .wrap{display:flex;align-items:center;gap:12px}
+.marca img{width:44px;height:44px;border-radius:10px;flex:none}
+.marca h1{margin:0;font-size:19px;font-weight:800;line-height:1.15}
+.marca p{margin:2px 0 0;font-size:14px;color:#c9d0d6}
+.franja{height:4px;background:linear-gradient(90deg,#d62027 0 50%,#1f2a7a 50% 100%)}
+#instalar{margin-left:auto;flex:none;background:var(--rojo,#ed1c24);background:#c1121a;border:0;color:#fff;font-weight:700;border-radius:999px;padding:0 16px;min-height:44px}
+[hidden]{display:none!important}
+
+.selector{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:env(safe-area-inset-top) 0 0}
+.cintas{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding-top:8px;padding-bottom:8px}
+.cinta{background:var(--card);border:2px solid var(--line);border-radius:10px;padding:6px 2px 4px;min-height:44px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12.5px;font-weight:600;line-height:1.1;text-align:center}
+.cinta[aria-pressed="true"]{border-color:var(--txt);background:var(--card2)}
+.cinta.completa .n::after{content:" ✓";color:var(--ok)}
+.banda{display:block;width:80%;height:9px;border-radius:3px;background:var(--c);box-shadow:inset 0 0 0 1px #8888}
+.banda.av{background:linear-gradient(var(--c) 0 34%,#111 34% 66%,var(--c) 66% 100%)}
+
+.herramientas{padding-top:12px;display:flex;flex-direction:column;gap:10px}
+input[type=search]{width:100%;min-height:46px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--txt);font:inherit}
+input::placeholder{color:var(--sub);opacity:1}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px}
+.seg button{min-height:40px;border:0;border-radius:9px;background:none;color:var(--sub);font-weight:600}
+.seg button[aria-pressed="true"]{background:var(--card2);color:var(--txt);box-shadow:0 0 0 1px var(--line)}
+
+.avance{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.avance h2{margin:0;font-size:18px;font-weight:800}
+.avance .fila{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 10px}
+.avance .banda{width:100%;height:12px;margin-bottom:10px}
+.avance p{margin:2px 0 8px;color:var(--sub);font-size:15px}
+.barra{height:8px;border-radius:99px;background:var(--card2);overflow:hidden}
+.barra i{display:block;height:100%;width:0;background:var(--ok);transition:width .25s}
+
+.grupo>h2{display:flex;align-items:center;gap:10px;font-size:17px;margin:24px 0 0}
+.grupo>h2 .banda{width:34px}
+h3{margin:18px 0 8px;font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--sub)}
+.item{display:flex;gap:14px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:8px;cursor:pointer;min-height:60px}
+.item input{appearance:none;-webkit-appearance:none;flex:none;margin:1px 0 0;width:28px;height:28px;border-radius:50%;border:2px solid var(--sub);display:grid;place-content:center;cursor:pointer}
+.item input:checked{background:var(--ok);border-color:var(--ok)}
+.item input:checked::after{content:"";width:7px;height:13px;margin-top:-3px;border:solid var(--bg);border-width:0 3px 3px 0;transform:rotate(45deg)}
+.item.ok{border-color:var(--ok)}
+.item .cuerpo{min-width:0;flex:1;display:block}
+.es{display:block;font-size:19px;font-weight:700;line-height:1.25}
+.ko{display:block;color:var(--oro);font-size:17px;font-weight:600;margin-top:2px}
+.nombre-combo{display:block;font-weight:700;margin-bottom:6px}
+.pasos{display:block;counter-reset:p}
+.paso{display:flex;gap:10px;padding:3px 0;counter-increment:p}
+.paso::before{content:counter(p);flex:none;width:22px;height:22px;border-radius:50%;background:var(--card2);font-size:13px;font-weight:700;display:grid;place-content:center}
+.especial{border-color:var(--oro)}
+.especial .nombre-combo{color:var(--oro)}
+.vacio{color:var(--sub);text-align:center;padding:30px 0}
+#conteo{padding:0;margin:14px 0 0}
+
+footer{margin-top:28px;padding-bottom:calc(30px + env(safe-area-inset-bottom));color:var(--sub);font-size:14px;line-height:1.5}
+footer .nota{border-top:1px solid var(--line);padding-top:14px}
+details{margin:12px 0}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--txt);gap:8px}
+summary::after{content:"▾";color:var(--sub)}
+details[open] summary::after{content:"▴"}
+details p{margin:0 0 8px}
+#estado{font-weight:600}
+#reset{background:none;border:0;color:var(--sub);text-decoration:underline;padding:0;min-height:44px}
+@media (max-width:350px){.cinta{font-size:11px}.marca h1{font-size:16px}.marca p{font-size:12.5px}.marca img{width:36px;height:36px}.marca .wrap{gap:8px}#instalar{padding:0 11px;font-size:15px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <header>
-  <h1>Técnicas de pateo</h1>
-  <p class="sub">Bal Chagi · patadas por cinta</p>
-  <div class="cintas" id="cintas" role="tablist" aria-label="Cintas"></div>
+  <div class="marca">
+    <div class="wrap">
+      <img src="icons/icon-192.png" alt="" width="44" height="44">
+      <div>
+        <h1>Patadas Hapkido</h1>
+        <p>GHA México · <span lang="ko">발차기</span> Bal Chagi</p>
+      </div>
+      <button id="instalar" type="button" hidden>Instalar</button>
+    </div>
+  </div>
+  <div class="franja"></div>
 </header>
 
-<div class="controles">
-  <input type="search" id="buscar" placeholder="Buscar patada (ej. circular, dora)" autocomplete="off">
-  <label class="chk"><input type="checkbox" id="acum"> Ver acumulado (desde la blanca hasta esta cinta)</label>
-</div>
-<div class="resumen" id="resumen"></div>
-<main id="lista"></main>
+<nav class="selector" aria-label="Elegir cinta">
+  <div class="wrap cintas" id="cintas"></div>
+</nav>
 
-<footer>
-  <div class="aviso">
-    Fuente: Mapa de hapkido GHA, fila «Técnicas de pateo (BAL CHAGI)», transcripción verificada contra fotos (17-dic-2026).
-    Es material de referencia: la práctica debe ser guiada por el instructor. Los saltos y giros no se practican en niños de 3 a 5 años ni en adultos mayores.
+<main class="wrap">
+  <noscript><p class="vacio">Esta app necesita JavaScript activado.</p></noscript>
+  <div class="herramientas">
+    <input type="search" id="buscar" placeholder="Buscar en todas las cintas" aria-label="Buscar patada en todas las cintas" autocomplete="off" enterkeyhint="search">
+    <div class="seg" id="modo" role="group" aria-label="Qué mostrar">
+      <button type="button" data-acum="0">Solo esta cinta</button>
+      <button type="button" data-acum="1">Todo hasta aquí</button>
+    </div>
   </div>
-  <p><button class="reset" id="reset">Borrar mi progreso marcado</button></p>
+  <div id="avance"></div>
+  <p id="conteo" class="vacio" role="status" hidden></p>
+  <div id="lista"></div>
+</main>
+
+<footer class="wrap">
+  <p id="estado" role="status"></p>
+  <details id="ayuda">
+    <summary>Cómo instalarla en tu celular</summary>
+    <p><b>Android (Chrome):</b> menú ⋮ → «Instalar app» o «Agregar a pantalla de inicio».</p>
+    <p><b>iPhone (Safari):</b> botón Compartir → «Agregar a pantalla de inicio».</p>
+    <p>Ábrela una vez con internet; después funciona sin conexión.</p>
+  </details>
+  <p class="nota">Fuente: Mapa de hapkido GHA, fila «Técnicas de pateo (Bal Chagi)». Material de referencia: practica con la guía de tu instructor. Los saltos y giros no se practican en niños de 3 a 5 años ni en adultos mayores.</p>
+  <p>Tu progreso se guarda solo en este teléfono.</p>
+  <button id="reset" type="button">Borrar mi progreso</button>
 </footer>
 
 <script>
-/* ===== Datos: tabla «Técnicas de pateo (BAL CHAGI)» del mapa GHA ===== */
+/* Datos: fila «Técnicas de pateo (BAL CHAGI)» del mapa GHA. No reordenar: el progreso se guarda por posición. */
+const co = (...pasos) => ({pasos});
 const CINTAS = [
-  { id:'blanca', nombre:'Blanca', color:'#f4f4f4', av:false,
-    patadas:[
-      {es:'De elevación', ko:'Ap Cha Olgi'},
-      {es:'De frente', ko:'Ap Chagi'}],
-    combos:['COMBINACIÓN: Patada de elevación, patada al frente, patada al frente con la pierna de adelante'] },
-  { id:'amarilla', nombre:'Amarilla', color:'#ffd60a', av:false,
-    patadas:[
-      {es:'Circular', ko:'Pal Tng Chagi'},
-      {es:'De lado', ko:'Yop Chagi'},
-      {es:'Hacia atrás', ko:'Dwi Chagi'}],
-    combos:['COMBINACIÓN: Patada circular, patada hacia atrás, patada de lado'] },
-  { id:'naranja', nombre:'Naranja', color:'#ff8c00', av:false,
-    patadas:[
-      {es:'Creciente interna', ko:'Antari Chagi'},
-      {es:'Creciente externa', ko:'Pakatari Chagi'},
-      {es:'Patada descendente', ko:'Dro Chikgi'}],
-    combos:['COMBINACIÓN: Patada creciente interna, patada creciente externa, patada descendente interna, patada descendente externa'] },
-  { id:'naranja-av', nombre:'Naranja', color:'#ff8c00', av:true,
-    patadas:[
-      {es:'Patada de empuje con la planta', ko:'Biro Chagi'},
-      {es:'Giro – patada atrás', ko:'Dwi Dora Chagi'},
-      {es:'Patada de giro por abajo', ko:'Hadan Dolia Chagi'}],
-    combos:['COMBINACIÓN: Patada de empuje, giro y patada atrás, patada de giro por abajo'] },
-  { id:'verde', nombre:'Verde', color:'#2e9e4f', av:false,
-    patadas:[
-      {es:'De gancho con el talón', ko:'Kun Cho Ramki'},
-      {es:'Patada en 180 grados', ko:'Dora Chagi'},
-      {es:'Patada con giro de 360 grados', ko:'Hae Yon Chagi'}],
-    combos:['COMBINACIÓN: Patada circular, patada de 180°, patada de gancho, patada de 360°'] },
-  { id:'verde-av', nombre:'Verde', color:'#2e9e4f', av:true,
-    patadas:[
-      {es:'De tornado', ko:'I Dan Antari Chagi'},
-      {es:'De frente en el aire', ko:'I Dan Ap Chagi'}],
-    combos:['COMBINACIÓN: Patada al frente, patada al frente en el aire, patada de tornado directa, cambio de guardia, patada creciente interna y patada de tornado.'] },
-  { id:'azul', nombre:'Azul', color:'#1f5fbf', av:false,
-    patadas:[
-      {es:'Patada a la espinilla', ko:'Bitro Chagi'},
-      {es:'Patada interior a la espinilla', ko:'An Bitro Chagi'},
-      {es:'Patada exterior a la espinilla', ko:'Bakat Bitro Chagi'}],
-    combos:[
-      'COMBINACIÓN #1: Patada a la espinilla, patada al frente, patada de lado.',
-      'COMBINACIÓN #2: Patada interior a la espinilla, patada hacia atrás, giro y patada abajo.',
-      'COMBINACIÓN #3: Patada exterior a la espinilla, patada circular en el aire, patada de 180°.'] },
-  { id:'azul-av', nombre:'Azul', color:'#1f5fbf', av:true,
-    patadas:[
-      {es:'Circular en el aire', ko:'I Dan Pal Tng Chagi'},
-      {es:'Patada de lado en el aire', ko:'I Dan Yop Chagi'}],
-    combos:[
-      'COMBINACIÓN: Patada interior, patada circular, doble circular en el aire, cambio de guardia, patada de tornado con empeine, patada de 180°',
-      'PATADA ESPECIAL: Patada de lado en el aire'] },
-  { id:'roja', nombre:'Roja', color:'#c62828', av:false,
-    patadas:[
-      {es:'Rodillazo', ko:'Mureop Chikgi'},
-      {es:'Rodillazo en el aire', ko:'I Dan Mureop Chikgi'},
-      {es:'Patada de tijera', ko:'Kawi Pal Chagi'}],
-    combos:[
-      'COMBINACIÓN #1: Rodillazo, rodilla en el aire, patada de 360° directa, patada de 360°',
-      'COMBINACIÓN #2: Patada interior, patada de tijera, patada de 180°'] },
-  { id:'roja-av', nombre:'Roja', color:'#c62828', av:true,
-    patadas:[],
-    combos:[
-      'COMBINACIÓN #1: Patadas de 180° en 4 niveles (giro abajo, patada enmedio, patada a la altura de la cara, patada en el aire).',
-      'COMBINACIÓN #2: Patada de 180° con ambas piernas, patada de 360° en el aire, giro y patada abajo.',
-      'PATADA ESPECIAL: Patada de frente con ambas piernas'] }
+  {id:'blanca', nombre:'Blanca', color:'#f4f4f4',
+   patadas:[['De elevación','Ap Cha Olgi'],['De frente','Ap Chagi']],
+   combos:[co('Patada de elevación','Patada al frente','Patada al frente con la pierna de adelante')]},
+  {id:'amarilla', nombre:'Amarilla', color:'#ffd60a',
+   patadas:[['Circular','Pal Tng Chagi'],['De lado','Yop Chagi'],['Hacia atrás','Dwi Chagi']],
+   combos:[co('Patada circular','Patada hacia atrás','Patada de lado')]},
+  {id:'naranja', nombre:'Naranja', color:'#ff8c00',
+   patadas:[['Creciente interna','Antari Chagi'],['Creciente externa','Pakatari Chagi'],['Patada descendente','Dro Chikgi']],
+   combos:[co('Patada creciente interna','Patada creciente externa','Patada descendente interna','Patada descendente externa')]},
+  {id:'naranja-av', nombre:'Naranja', av:true, color:'#ff8c00',
+   patadas:[['Patada de empuje con la planta','Biro Chagi'],['Giro – patada atrás','Dwi Dora Chagi'],['Patada de giro por abajo','Hadan Dolia Chagi']],
+   combos:[co('Patada de empuje','Giro y patada atrás','Patada de giro por abajo')]},
+  {id:'verde', nombre:'Verde', color:'#2e9e4f',
+   patadas:[['De gancho con el talón','Kun Cho Ramki'],['Patada en 180 grados','Dora Chagi'],['Patada con giro de 360 grados','Hae Yon Chagi']],
+   combos:[co('Patada circular','Patada de 180°','Patada de gancho','Patada de 360°')]},
+  {id:'verde-av', nombre:'Verde', av:true, color:'#2e9e4f',
+   patadas:[['De tornado','I Dan Antari Chagi'],['De frente en el aire','I Dan Ap Chagi']],
+   combos:[co('Patada al frente','Patada al frente en el aire','Patada de tornado directa','Cambio de guardia','Patada creciente interna','Patada de tornado')]},
+  {id:'azul', nombre:'Azul', color:'#2468d0',
+   patadas:[['Patada a la espinilla','Bitro Chagi'],['Patada interior a la espinilla','An Bitro Chagi'],['Patada exterior a la espinilla','Bakat Bitro Chagi']],
+   combos:[co('Patada a la espinilla','Patada al frente','Patada de lado'),
+           co('Patada interior a la espinilla','Patada hacia atrás','Giro y patada abajo'),
+           co('Patada exterior a la espinilla','Patada circular en el aire','Patada de 180°')]},
+  {id:'azul-av', nombre:'Azul', av:true, color:'#2468d0',
+   patadas:[['Circular en el aire','I Dan Pal Tng Chagi'],['Patada de lado en el aire','I Dan Yop Chagi']],
+   combos:[co('Patada interior','Patada circular','Doble circular en el aire','Cambio de guardia','Patada de tornado con empeine','Patada de 180°'),
+           {especial:'Patada de lado en el aire'}]},
+  {id:'roja', nombre:'Roja', color:'#d62027',
+   patadas:[['Rodillazo','Mureop Chikgi'],['Rodillazo en el aire','I Dan Mureop Chikgi'],['Patada de tijera','Kawi Pal Chagi']],
+   combos:[co('Rodillazo','Rodilla en el aire','Patada de 360° directa','Patada de 360°'),
+           co('Patada interior','Patada de tijera','Patada de 180°')]},
+  {id:'roja-av', nombre:'Roja', av:true, color:'#d62027',
+   patadas:[],
+   combos:[{titulo:'Patadas de 180° en 4 niveles', pasos:['Giro abajo','Patada en medio','Patada a la altura de la cara','Patada en el aire']},
+           co('Patada de 180° con ambas piernas','Patada de 360° en el aire','Giro y patada abajo'),
+           {especial:'Patada de frente con ambas piernas'}]}
 ];
 
-/* ===== Estado ===== */
-const KEY = 'pateos.aprendidas.v1';
-let aprendidas = new Set();
-try { aprendidas = new Set(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch(e) {}
-let cintaIdx = 0;
-let acumulado = false;
-let filtro = '';
-
+const KEY = 'pateos.aprendidas.v1', PREFS = 'pateos.prefs.v1';
 const $ = id => document.getElementById(id);
+const leer = (k, def) => { try { return JSON.parse(localStorage.getItem(k)) ?? def; } catch { return def; } };
+const escribir = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const guardar = () => localStorage.setItem(KEY, JSON.stringify([...aprendidas]));
 
-function nombreCinta(c){ return c.nombre + (c.av ? ' <span class="av">AV.</span>' : ''); }
+const guardadas = leer(KEY, []);
+const aprendidas = new Set(Array.isArray(guardadas) ? guardadas : []);
+const prefs = leer(PREFS, {});
+let actual = Math.max(0, CINTAS.findIndex(c => c.id === prefs.cinta));
+let acumulado = prefs.acum === true;
 
-/* Barra de cintas */
-function pintarCintas(){
-  $('cintas').innerHTML = CINTAS.map((c,i) =>
-    `<button class="belt ${i===cintaIdx?'on':''}" role="tab" aria-selected="${i===cintaIdx}" data-i="${i}">
-       <span class="dot" style="background:${c.color}"></span>${nombreCinta(c)}
-     </button>`).join('');
+const nombre = c => c.nombre + (c.av ? ' Av.' : '');
+const banda = c => `<span class="banda${c.av?' av':''}" style="--c:${c.color}" aria-hidden="true"></span>`;
+const claves = c => [...c.patadas.map((_,i) => `${c.id}:p${i}`), ...c.combos.map((_,i) => `${c.id}:c${i}`)];
+
+function itemsDe(c){
+  const variasCombos = c.combos.filter(x => x.pasos && !x.titulo).length > 1;
+  let n = 0;
+  return [
+    ...c.patadas.map(([es,ko],i) => ({key:`${c.id}:p${i}`, sec:'Patadas', texto:`${es} ${ko}`,
+      html:`<span class="es">${esc(es)}</span><span class="ko">${esc(ko)}</span>`})),
+    ...c.combos.map((x,i) => {
+      if (x.especial) return {key:`${c.id}:c${i}`, sec:'Patada especial', clase:'especial', texto:`patada especial ${x.especial}`,
+        html:`<span class="nombre-combo">★ ${esc(x.especial)}</span>`};
+      const titulo = x.titulo || (variasCombos ? `Combinación ${++n}` : '');
+      return {key:`${c.id}:c${i}`, sec:'Combinaciones', texto:`combinacion ${titulo} ${x.pasos.join(' ')}`,
+        html:(titulo?`<span class="nombre-combo">${esc(titulo)}</span>`:'') +
+             `<span class="pasos">${x.pasos.map(p => `<span class="paso">${esc(p)}</span>`).join('')}</span>`};
+    })
+  ];
 }
 
-/* Lista */
+function htmlItems(items){
+  let sec = '', out = '';
+  for (const it of items){
+    if (it.sec !== sec){ sec = it.sec; out += `<h3>${sec}</h3>`; }
+    const ok = aprendidas.has(it.key);
+    out += `<label class="item ${it.clase||''} ${ok?'ok':''}"><input type="checkbox" data-k="${it.key}" ${ok?'checked':''}><span class="cuerpo">${it.html}</span></label>`;
+  }
+  return out;
+}
+
+const vistaActual = () => acumulado ? CINTAS.slice(0, actual+1) : [CINTAS[actual]];
+
 function pintar(){
-  const q = norm(filtro.trim());
-  const cintas = acumulado ? CINTAS.slice(0, cintaIdx+1) : [CINTAS[cintaIdx]];
-  let total = 0, hechas = 0;
-  let html = '';
-
-  cintas.forEach(c => {
-    const items = [];
-    c.patadas.forEach((p,i) => items.push({key:c.id+':p'+i, tipo:'Patada', es:p.es, ko:p.ko}));
-    c.combos.forEach((t,i) => items.push({key:c.id+':c'+i, tipo:'', texto:t}));
-
-    const visibles = items.filter(it => {
-      if (!q) return true;
-      const hay = norm((it.es||'') + ' ' + (it.ko||'') + ' ' + (it.texto||''));
-      return hay.includes(q);
-    });
-    if (!visibles.length) return;
-
-    html += `<section class="grupo"><h2><span class="dot" style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${c.color};border:1px solid #0008"></span>Cinta ${nombreCinta(c)}</h2>`;
-    visibles.forEach(it => {
-      total++;
-      const ok = aprendidas.has(it.key);
-      if (ok) hechas++;
-      if (it.texto !== undefined) {
-        const m = it.texto.match(/^(COMBINACIÓN #\d+|COMBINACIÓN|PATADA ESPECIAL):\s*(.*)$/);
-        const etiqueta = m ? `<span class="tag">${esc(m[1].replace(/ #\d+/,''))}${m[1].match(/#\d+/)?' '+m[1].match(/#\d+/)[0]:''}</span>` : '';
-        const cuerpo = m ? m[2] : it.texto;
-        html += `<label class="item ${ok?'ok':''}">
-          <input type="checkbox" data-k="${it.key}" ${ok?'checked':''}>
-          <div class="combo">${etiqueta}${esc(cuerpo)}</div></label>`;
-      } else {
-        html += `<label class="item ${ok?'ok':''}">
-          <input type="checkbox" data-k="${it.key}" ${ok?'checked':''}>
-          <div><div class="es">${esc(it.es)}</div><div class="ko">${esc(it.ko)}</div></div></label>`;
-      }
-    });
-    html += `</section>`;
-  });
-
-  $('lista').innerHTML = html || `<p class="vacio">Ninguna técnica coincide con «${esc(filtro)}».</p>`;
-  $('resumen').textContent = total ? `${hechas} de ${total} marcadas en esta vista` : '';
+  const q = norm($('buscar').value.trim());
+  const cintas = q ? CINTAS : vistaActual();
+  const conTitulo = q || acumulado;
+  let html = '', n = 0;
+  for (const c of cintas){
+    const items = itemsDe(c).filter(it => !q || norm(`${it.texto} cinta ${nombre(c)}`).includes(q));
+    if (!items.length) continue;
+    n += items.length;
+    html += `<section class="grupo">${conTitulo?`<h2>${banda(c)}Cinta ${nombre(c)}</h2>`:''}${htmlItems(items)}</section>`;
+  }
+  $('lista').innerHTML = html;
+  $('modo').hidden = !!q;
+  $('conteo').hidden = !q;
+  if (q) $('conteo').textContent = n ? `${n} resultado${n===1?'':'s'} en todas las cintas` : 'No hay técnicas que coincidan.';
+  $('avance').hidden = !!q;
+  const c = CINTAS[actual];
+  $('avance').innerHTML = `<div class="avance">${banda(c)}<div class="fila"><h2>${acumulado && actual ? 'Blanca → '+nombre(c) : 'Cinta '+nombre(c)}</h2><p id="texto-avance"></p></div><div class="barra"><i id="relleno"></i></div></div>`;
+  marcar();
 }
 
-/* Eventos */
+/* Actualiza selector y barra sin volver a dibujar la lista (no se pierde el foco). */
+function marcar(){
+  [...$('cintas').children].forEach((b,i) => {
+    b.setAttribute('aria-pressed', i === actual);
+    b.classList.toggle('completa', claves(CINTAS[i]).every(k => aprendidas.has(k)));
+  });
+  [...$('modo').children].forEach(b => b.setAttribute('aria-pressed', (b.dataset.acum === '1') === acumulado));
+  const todas = vistaActual().flatMap(claves);
+  const hechas = todas.filter(k => aprendidas.has(k)).length;
+  const t = $('texto-avance');
+  if (t){
+    t.textContent = hechas === todas.length ? `¡Completo! ${hechas} de ${todas.length}` : `${hechas} de ${todas.length} dominadas`;
+    $('relleno').style.width = `${100*hechas/todas.length}%`;
+  }
+}
+
+$('cintas').innerHTML = CINTAS.map((c,i) =>
+  `<button type="button" class="cinta" data-i="${i}" aria-label="Cinta ${c.nombre}${c.av?' avanzada':''}">${banda(c)}<span class="n">${nombre(c)}</span></button>`).join('');
+
 $('cintas').addEventListener('click', e => {
-  const b = e.target.closest('.belt'); if (!b) return;
-  cintaIdx = +b.dataset.i;
-  pintarCintas(); pintar();
-  window.scrollTo({top:0});
+  const b = e.target.closest('.cinta'); if (!b) return;
+  actual = +b.dataset.i;
+  $('buscar').value = '';
+  escribir(PREFS, {cinta:CINTAS[actual].id, acum:acumulado});
+  pintar();
+  const inicio = document.querySelector('.selector').offsetTop;
+  if (scrollY > inicio) scrollTo(0, inicio);
 });
-$('buscar').addEventListener('input', e => { filtro = e.target.value; pintar(); });
-$('acum').addEventListener('change', e => { acumulado = e.target.checked; pintar(); });
+$('modo').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  acumulado = b.dataset.acum === '1';
+  escribir(PREFS, {cinta:CINTAS[actual].id, acum:acumulado});
+  pintar();
+});
+$('buscar').addEventListener('input', pintar);
 $('lista').addEventListener('change', e => {
   const k = e.target.dataset.k; if (!k) return;
   e.target.checked ? aprendidas.add(k) : aprendidas.delete(k);
-  guardar(); pintar();
+  e.target.closest('.item').classList.toggle('ok', e.target.checked);
+  escribir(KEY, [...aprendidas]);
+  marcar();
 });
 $('reset').addEventListener('click', () => {
-  if (confirm('¿Borrar todas tus marcas de progreso?')) { aprendidas.clear(); guardar(); pintar(); }
+  if (confirm('¿Borrar todo tu progreso?')) { aprendidas.clear(); escribir(KEY, []); pintar(); }
+});
+pintar();
+
+/* Instalación */
+const instalada = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+let promesa = null;
+if (instalada) $('ayuda').hidden = true;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); promesa = e; $('instalar').hidden = false; });
+addEventListener('appinstalled', () => { $('instalar').hidden = true; });
+$('instalar').addEventListener('click', async () => {
+  if (!promesa) return;
+  promesa.prompt(); await promesa.userChoice;
+  promesa = null; $('instalar').hidden = true;
 });
 
-pintarCintas(); pintar();
-
-/* Instalable / sin conexión */
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(()=>{}));
+/* Sin conexión */
+let lista = false;
+function estado(){
+  $('estado').textContent = !lista ? '' : navigator.onLine ? '✓ Lista para usar sin internet' : '✓ Sin conexión: todo sigue disponible';
+}
+addEventListener('online', estado); addEventListener('offline', estado);
+if ('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+  navigator.serviceWorker.ready.then(() => { lista = true; estado(); });
 }
 </script>
 </body>

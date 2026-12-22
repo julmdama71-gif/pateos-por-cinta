@@ -1,15 +1,19 @@
 {
-  "name": "Técnicas de pateo por cinta",
-  "short_name": "Pateos",
-  "description": "Técnicas de pateo (Bal Chagi) por cinta, según el mapa GHA",
-  "start_url": "./index.html",
+  "id": "./",
+  "name": "Patadas Hapkido por cinta",
+  "short_name": "Patadas",
+  "description": "Técnicas de pateo (Bal Chagi) por cinta, según el mapa GHA. Funciona sin internet.",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#121212",
-  "theme_color": "#111111",
+  "background_color": "#000000",
+  "theme_color": "#000000",
   "lang": "es",
+  "categories": ["sports", "education"],
   "icons": [
-    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }
