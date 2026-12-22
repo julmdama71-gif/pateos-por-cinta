@@ -70,12 +70,19 @@ input::placeholder{color:var(--sub);opacity:1}
 
 .grupo>h2{display:flex;align-items:center;gap:10px;font-size:17px;margin:24px 0 0}
 .grupo>h2 .banda{width:34px}
+.apartado{margin:10px 0 0}
+.apartado>summary{min-height:56px;gap:10px;border-bottom:2px solid var(--line)}
+.apartado>summary h3{margin:0;border:0;padding:0;flex:1}
+.apartado>summary .cuenta{color:var(--sub);font-weight:700;font-size:14px}
+.apartado[open]>summary{margin-bottom:10px}
+.forma{margin:0}
+.forma>summary{font-size:15px;color:var(--sub)}
 h3{margin:24px 0 4px;font-size:17px;font-weight:800;border-bottom:2px solid var(--line);padding-bottom:6px}
 h3 small{font-weight:700;font-size:13px;color:var(--oro);margin-left:6px}
 h4{margin:14px 0 8px;font-family:Montserrat,system-ui,sans-serif;font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--sub)}
 h3+.item{margin-top:10px}
 .desc{display:block;margin-top:6px;color:var(--sub)}
-.es+.pasos,.desc+.pasos{margin-top:8px}
+.es+.pasos,.desc+.pasos,.forma>.pasos{margin-top:8px}
 .cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
 .cats button{min-height:42px;padding:0 2px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:15px;font-weight:600}
 .cats button[aria-pressed="true"]{background:var(--txt);border-color:var(--txt);color:var(--bg)}
@@ -252,7 +259,7 @@ const CATS = [
   {id:'respiracion', nombre:'Respirar', largo:'Respiración', ko:'Dan Yon Ho Hup Bop'}
 ];
 let categoria = CATS.some(x => x.id === prefs.cat) ? prefs.cat : 'todo';
-const guardarPrefs = () => escribir(PREFS, {cinta:CINTAS[actual].id, acum:acumulado, cat:categoria});
+const guardarPrefs = () => escribir(PREFS, {cinta:CINTAS[actual].id, acum:acumulado, cat:categoria, abiertos:[...abiertos]});
 
 const nombre = c => c.nombre + (c.av ? ' Av.' : '');
 const banda = c => `<span class="banda${c.av?' av':''}" style="--c:${c.color}" aria-hidden="true"></span>`;
@@ -293,13 +300,14 @@ function de(cat, i){
       html:tecnica(frase(x.es), x.ko) + `<span class="desc">${esc(x.intro)}</span>` + pasos(x.pasos)};
     if (cat === 'defensa') return {...base, key, sec:x.grupo ? frase(x.grupo) : '', texto:`${x.num} ${x.grupo} ${x.es} ${x.desc}`,
       html:`<span class="es${x.desc?'':' larga'}">${x.num}. ${esc(frase(x.es))}</span>` + (x.desc ? `<span class="desc">${esc(x.desc)}</span>` : '')};
-    if (cat === 'formas') return {...base, key, sec:'', texto:`${x.es} ${x.pasos.join(' ')}`, html:tecnica(x.es) + pasos(x.pasos)};
+    if (cat === 'formas') return {...base, key, sec:'', texto:`${x.es} ${x.pasos.join(' ')}`, html:tecnica(x.es), extra:`<details class="forma"><summary>Ver los ${x.pasos.length} pasos</summary>${pasos(x.pasos)}</details>`};
     if (x.pasos) return {...base, key, sec:'Combinaciones', texto:`${x.titulo} ${x.pasos.join(' ')}`,
       html:(x.titulo === 'Combinación' ? '' : titulo(x.titulo)) + pasos(x.pasos)};
     return {...base, key, sec:'Técnicas', texto:`${x.es} ${x.ko}`, html:tecnica(x.es, x.ko)};
   });
 }
 
+const abiertos = new Set(Array.isArray(prefs.abiertos) ? prefs.abiertos : []);
 const categorias = (cual = categoria) => cual === 'todo' ? CATS.slice(1) : CATS.filter(x => x.id === cual);
 const indices = () => acumulado ? [...CINTAS.keys()].slice(0, actual+1) : [actual];
 const claves = (i, cual) => categorias(cual).flatMap(x => de(x.id, i).map(it => it.key));
@@ -310,7 +318,7 @@ function htmlItems(items){
   for (const it of items){
     if (it.sec !== sec){ sec = it.sec; if (sec) out += `<h4>${esc(sec)}</h4>`; }
     const ok = aprendidas.has(it.key);
-    out += `<div class="item ${it.clase||''} ${ok?'ok':''}"><label class="fila-item"><input type="checkbox" data-k="${it.key}" ${ok?'checked':''}><span class="cuerpo">${it.html}</span></label><button type="button" class="ver" data-v="${it.video}" data-t="${esc(it.nombre)}">▶ Ver ejemplo</button></div>`;
+    out += `<div class="item ${it.clase||''} ${ok?'ok':''}"><label class="fila-item"><input type="checkbox" data-k="${it.key}" ${ok?'checked':''}><span class="cuerpo">${it.html}</span></label>${it.extra||''}<button type="button" class="ver" data-v="${it.video}" data-t="${esc(it.nombre)}">▶ Ver ejemplo</button></div>`;
   }
   return out;
 }
@@ -330,11 +338,13 @@ function pintar(){
       if (!items.length) continue;
       items.forEach(it => vistos.add(it.key));
       n += items.length;
-      bloque += `<h3>${cat.largo||cat.nombre} <small>${cat.ko}</small></h3>${htmlItems(items)}`;
+      const abierto = q || categoria !== 'todo' || abiertos.has(cat.id);
+      bloque += `<details class="apartado" data-cat="${cat.id}"${abierto?' open':''}><summary><h3>${cat.largo||cat.nombre} <small>${cat.ko}</small></h3><span class="cuenta"></span></summary>${htmlItems(items)}</details>`;
     }
     if (bloque) html += `<section class="grupo">${conTitulo?`<h2>${banda(c)}Cinta ${nombre(c)}</h2>`:''}${bloque}</section>`;
   }
   $('lista').innerHTML = html;
+  if (q) $('lista').querySelectorAll('.forma').forEach(d => d.open = true);
   $('modo').hidden = $('cats').hidden = !!q;
   $('conteo').hidden = !q;
   if (q) $('conteo').textContent = n ? `${n} resultado${n===1?'':'s'} en toda la tabla` : 'No hay nada que coincida.';
@@ -352,6 +362,10 @@ function marcar(){
   });
   [...$('modo').children].forEach(b => b.setAttribute('aria-pressed', (b.dataset.acum === '1') === acumulado));
   [...$('cats').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.cat === categoria));
+  $('lista').querySelectorAll('.apartado').forEach(d => {
+    const c = [...d.querySelectorAll('input[data-k]')];
+    d.querySelector('.cuenta').textContent = `${c.filter(i => aprendidas.has(i.dataset.k)).length}/${c.length}`;
+  });
   const todas = clavesVista();
   const hechas = todas.filter(k => aprendidas.has(k)).length;
   const t = $('texto-avance');
@@ -384,6 +398,14 @@ $('cats').addEventListener('click', e => {
   guardarPrefs(); pintar();
 });
 $('buscar').addEventListener('input', pintar);
+/* Recuerda qué apartados dejaste abiertos en «Todo». */
+$('lista').addEventListener('click', e => {
+  const s = e.target.closest('.apartado > summary');
+  if (!s || categoria !== 'todo' || $('buscar').value.trim()) return;
+  const d = s.parentElement;
+  d.open ? abiertos.delete(d.dataset.cat) : abiertos.add(d.dataset.cat); /* el clic llega antes de cambiar */
+  guardarPrefs();
+});
 $('lista').addEventListener('change', e => {
   const k = e.target.dataset.k; if (!k) return;
   e.target.checked ? aprendidas.add(k) : aprendidas.delete(k);
