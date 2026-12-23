@@ -125,7 +125,7 @@ dialog::backdrop{background:#000c}
 #saludo p{margin:0}
 #saludo-hora{font:800 21px/1.25 Montserrat,system-ui,sans-serif;overflow-wrap:anywhere}
 #saludo-frase{color:var(--sub)}
-#abrir-entreno{width:100%;min-height:56px;margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--oro);border-radius:14px;background:var(--card);padding:0 16px;font-weight:700;font-size:18px;text-align:left}
+#abrir-entreno{border-color:var(--oro)}
 #entreno{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--bg);color:var(--txt);overflow:auto}
 .entreno-barra{display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--line)}
 .entreno-barra h2{margin:0;font:800 20px/1.2 Montserrat,system-ui,sans-serif}
@@ -133,7 +133,13 @@ dialog::backdrop{background:#000c}
 #entreno .obra{padding:60px 24px;text-align:center}
 #entreno .obra b{color:var(--oro)}
 #entreno .obra p{color:var(--sub)}
-.en-acceso #saludo,.en-acceso .selector,.en-acceso main,.en-acceso footer,.en-acceso .perfil{display:none}
+#menu{display:none;grid-template-columns:1fr 1fr;gap:12px;padding-top:18px}
+.en-menu #menu{display:grid}
+.en-menu .selector,.en-menu main,.en-menu #reset,body:not(.en-menu) #saludo,.en-menu #al-menu{display:none}
+.recuadro{aspect-ratio:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:6px;border:1px solid var(--line);border-radius:18px;background:var(--card);font-weight:700;font-size:clamp(14px,4.6vw,18px);text-align:center;overflow-wrap:anywhere}
+.recuadro span{font-size:46px;line-height:1}
+#al-menu{min-height:44px;margin-top:10px;border:1px solid var(--line);border-radius:999px;background:var(--card);padding:0 16px;font-weight:700}
+.en-acceso #menu,.en-acceso #al-menu,.en-acceso #saludo,.en-acceso .selector,.en-acceso main,.en-acceso footer,.en-acceso .perfil{display:none}
 #acceso{padding-top:20px;padding-bottom:40px}
 #acceso h2{margin:0 0 12px;font-size:22px;font-weight:800}
 .campo{display:block;margin-bottom:12px;font-weight:700}
@@ -167,10 +173,10 @@ details p{margin:0 0 8px}
 #estado{font-weight:600}
 #reset{background:none;border:0;color:var(--sub);text-decoration:underline;padding:0;min-height:44px}
 #carga{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:var(--bg);text-align:center;padding:20px;transition:opacity .3s;animation:carga-fin 0s 9s forwards}
-#carga img{width:128px;height:128px;border-radius:28px;animation:latido 1s ease-in-out infinite alternate}
+#carga img{width:128px;height:128px;border-radius:50%;animation:girar 1.4s linear infinite}
 #carga p{margin:0;font-weight:700;font-size:19px;min-height:1.5em}
 #carga.fuera{opacity:0;pointer-events:none}
-@keyframes latido{to{transform:scale(1.07)}}
+@keyframes girar{to{transform:rotate(1turn)}}
 /* Si el script fallara, la pantalla se quita sola. */
 @keyframes carga-fin{to{visibility:hidden}}
 @media (prefers-reduced-motion:reduce){#carga img{animation:none}}
@@ -242,7 +248,12 @@ details p{margin:0 0 8px}
 </section>
 
 <div class="perfil"><div class="wrap"><span id="quien"></span><span class="acciones"><button type="button" id="subir">Subir de cinta</button><button type="button" id="cambiar">Cambiar</button></span></div></div>
-<div class="wrap" id="saludo"><p id="saludo-hora"></p><p id="saludo-frase"></p><button type="button" id="abrir-entreno">Entrenamientos <span aria-hidden="true">›</span></button></div>
+<div class="wrap" id="saludo"><p id="saludo-hora"></p><p id="saludo-frase"></p></div>
+<nav class="wrap" id="menu" aria-label="Menú principal">
+  <button type="button" class="recuadro" id="ir-programa"><span aria-hidden="true">🥋</span>Mi programa</button>
+  <button type="button" class="recuadro" id="abrir-entreno"><span aria-hidden="true">🥊</span>Entrenamientos</button>
+</nav>
+<div class="wrap"><button type="button" id="al-menu">‹ Menú</button></div>
 
 <nav class="selector" aria-label="Elegir cinta">
   <div class="wrap cintas" id="cintas"></div>
@@ -557,6 +568,8 @@ function entrar(p, nuevo){
   $('subir').hidden = p.rol === 'maestro';
   $('buscar').placeholder = p.rol === 'alumno' ? 'Buscar en tus cintas' : 'Buscar en toda la tabla';
   mostrarAcceso(false);
+  /* Se entra al menú; si la app solo se recargó estando en el programa, se queda ahí. */
+  document.body.classList.toggle('en-menu', nuevo || !history.state?.programa);
   pintar();
 }
 /* La foto puede salir de la cámara o de un archivo; vale la última elegida. */
@@ -694,7 +707,19 @@ $('visor-cerrar').addEventListener('click', () => visor.close());
 visor.addEventListener('click', e => { if (e.target === visor) visor.close(); });
 visor.addEventListener('close', () => { $('pantalla').innerHTML = ''; if (history.state?.visor) history.back(); });
 /* El botón "atrás" del teléfono cierra el video, no la app. */
-addEventListener('popstate', () => { if (visor.open) visor.close(); if (entreno.open) entreno.close(); });
+addEventListener('popstate', e => {
+  if (visor.open) visor.close();
+  if (entreno.open) entreno.close();
+  verMenu(!e.state?.programa && !e.state?.visor);
+});
+
+/* Menú principal y «Mi programa». El botón "atrás" del teléfono regresa al menú. */
+function verMenu(si){ document.body.classList.toggle('en-menu', si); }
+$('ir-programa').addEventListener('click', () => {
+  if (!history.state?.programa) history.pushState({programa:true}, '');
+  verMenu(false); scrollTo(0, 0);
+});
+$('al-menu').addEventListener('click', () => { if (history.state?.programa) history.back(); else verMenu(true); });
 
 /* Entrenamientos: pantalla propia dentro de la app; "atrás" regresa a las cintas. */
 const entreno = $('entreno');
