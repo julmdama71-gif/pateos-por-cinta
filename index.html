@@ -214,6 +214,7 @@ body:not(.en-menu) .perfil{display:none}
 @media (max-width:350px){.cats button{font-size:13px}.cinta{font-size:11px}.marca h1{font-size:16px}.marca p{font-size:12.5px}.marca img{width:36px;height:36px}.marca .wrap{gap:8px}#instalar{padding:0 11px;font-size:15px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
+<link rel="stylesheet" href="entreno.css">
 </head>
 <body>
 <div id="carga" aria-hidden="true">
@@ -328,10 +329,63 @@ body:not(.en-menu) .perfil{display:none}
   <button id="reset" type="button">Borrar mi progreso</button>
 </footer>
 
-<!-- Apartado aparte: ejercicios y tips. Por ahora en construcción. -->
+<!-- Entrenamientos: preparar la clase dictada (entreno.js). -->
 <dialog id="entreno" aria-labelledby="entreno-titulo">
   <div class="entreno-barra"><button type="button" id="entreno-volver">‹ Volver</button><h2 id="entreno-titulo">Entrenamientos</h2></div>
-  <div class="obra"><span aria-hidden="true">🚧</span><b>En construcción</b><p>Aquí habrá algunos ejercicios, tips y más.</p></div>
+  <div id="entreno-cuerpo"></div>
+</dialog>
+
+<!-- La clase en marcha: pantalla completa y acostada. -->
+<dialog id="clase" aria-label="Clase en marcha">
+  <div class="cl-arriba"><span id="cl-fase"></span><span id="cl-mic" role="status"></span><span id="cl-queda"></span><button type="button" id="cl-salir" aria-label="Salir de la clase">✕</button></div>
+  <div id="cl-guia">
+    <h2>Antes de empezar</h2>
+    <ul>
+      <li>📱 Pon el teléfono <b>acostado</b>, donde lo veas, y sube el volumen.</li>
+      <li>🧘 Despeja unos 2 metros alrededor y ten agua a la mano.</li>
+      <li>📣 Cada ejercicio va así: <b>explicación</b>, series y cantidad, cuenta regresiva, <b>trompeta de inicio</b>, trabajo, <b>trompeta doble de final</b> y descanso.</li>
+      <li>⚡ Reacción: <b class="rojo">rojo</b> patada, <b class="azul">azul</b> golpe, <b class="verde">verde</b> paso atrás. Al oído: pitido agudo patada, grave golpes, doble salto fuerte (rodilla arriba si no debes saltar).</li>
+      <li>🦘 Los saltos se hacen con caída suave; si no salen bien, para la serie.</li>
+      <li>🧘 El estiramiento largo se ofrece al terminar.</li>
+      <li>🛑 Si hay dolor, mareo o te falta mucho el aire, para.</li>
+    </ul>
+    <label class="en-int"><input type="checkbox" id="cl-escucha">Usar comandos por voz (pide el micrófono)</label>
+    <p id="cl-sin-mando" hidden>Este navegador no reconoce la voz: usa los botones.</p>
+    <dl>
+      <dt>«Inicia»</dt><dd>empieza la clase</dd>
+      <dt>«Alto» o «Detente»</dt><dd>pausa</dd>
+      <dt>«Sigue»</dt><dd>continúa</dd>
+      <dt>«Ya me cansé»</dt><dd>30 segundos extra de descanso</dd>
+      <dt>«Siguiente» o «Salta»</dt><dd>pasa al siguiente paso</dd>
+      <dt>«Anterior»</dt><dd>regresa un paso</dd>
+      <dt>«Repite»</dt><dd>vuelve a explicar</dd>
+      <dt>«Cuánto falta»</dt><dd>dice los minutos</dd>
+    </dl>
+    <p class="chico">Di la orden sola y clara. Mientras el instructor habla solo atiende «Alto» y «Detente». Con los comandos activados, el navegador puede enviar lo que oye a su servicio de voz (de Google o Apple) para reconocerlo, y puede necesitar internet.</p>
+    <button type="button" id="cl-iniciar">▶ Iniciar clase</button>
+  </div>
+  <div id="cl-fases" aria-hidden="true"></div>
+  <div class="cl-medio">
+    <div id="cl-aro"><div id="cl-estado" role="status"></div><div id="cl-num"></div><div id="cl-sub"></div><div class="cl-barra"><i id="cl-llena"></i></div></div>
+    <div class="cl-info">
+      <p id="cl-etiqueta"></p>
+      <h2 id="cl-nombre"></h2>
+      <p id="cl-otros"></p>
+      <p id="cl-como"></p>
+      <div class="cl-datos"><span id="cl-serie"></span><span id="cl-meta"></span></div>
+      <p id="cl-sigue"></p>
+    </div>
+  </div>
+  <div id="cl-gira"><span aria-hidden="true">📱</span><b>Acuesta el teléfono</b><button type="button" id="cl-vertical">Seguir en vertical</button></div>
+  <div id="cl-final">
+    <b id="cl-titulo-fin">¡Clase terminada!</b><p id="cl-resumen"></p>
+    <div id="cl-sentir"><p>¿Cómo te sentiste? Con esto se ajusta tu próxima clase.</p>
+      <button type="button" data-s="facil">😎 Fácil</button><button type="button" data-s="bien">🙂 Bien</button><button type="button" data-s="pesado">🥵 Muy pesado</button><button type="button" data-s="dolor">🤕 Me dolió algo</button></div>
+    <p id="cl-ajuste" role="status"></p>
+    <div class="cl-cierre"><button type="button" id="cl-estirar">🧘 Estirar ahora</button><button type="button" id="cl-fin">Volver</button></div>
+  </div>
+  <div class="cl-botones"><button type="button" id="cl-atras">⏮ Atrás</button><button type="button" id="cl-respiro">😮‍💨 Descanso</button><button type="button" id="cl-pausa">⏸ Pausa</button><button type="button" id="cl-salta">Saltar ⏭</button></div>
+  <div id="cl-senal" hidden aria-live="assertive"></div>
 </dialog>
 
 <dialog id="miperfil" aria-labelledby="miperfil-titulo">
@@ -846,6 +900,7 @@ visor.addEventListener('click', e => { if (e.target === visor) visor.close(); })
 visor.addEventListener('close', () => { $('pantalla').innerHTML = ''; if (history.state?.visor) history.back(); });
 /* El botón "atrás" del teléfono cierra el video, no la app. */
 addEventListener('popstate', e => {
+  if (window.atrasEnClase?.()) return;
   if (visor.open) visor.close();
   if (entreno.open) entreno.close();
   if ($('miperfil').open) $('miperfil').close();
@@ -906,5 +961,6 @@ if ('serviceWorker' in navigator){
   navigator.serviceWorker.ready.then(() => { lista = true; estado(); });
 }
 </script>
+<script src="entreno.js"></script>
 </body>
 </html>

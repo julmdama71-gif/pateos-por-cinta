@@ -1,0 +1,125 @@
+/* Entrenamientos: preparación de la clase */
+.en-inicio{padding-bottom:calc(30px + env(safe-area-inset-bottom))}
+.en-inicio h3 small{font-size:14px}
+.en-hist{margin:14px 0 0;color:var(--sub)}
+.en-chips{display:grid;gap:8px;margin-top:10px}
+.en-chips.tres{grid-template-columns:repeat(3,minmax(0,1fr))}
+.en-chips button{min-height:48px;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 4px;border:2px solid var(--line);border-radius:12px;background:var(--card);font-weight:700;font-size:14.5px;line-height:1.15;text-align:center}
+.en-chips span{font-size:26px;line-height:1.1}
+.en-chips button[aria-pressed="true"]{border-color:var(--oro);background:var(--card2)}
+.en-ints{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:14px}
+.en-int{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:600}
+.en-int input{width:22px;height:22px;accent-color:#c1121a}
+.en-plan{margin:10px 0 16px;padding:0;list-style:none}
+.en-plan li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:6px}
+.en-plan b{display:block;color:var(--oro)}
+.en-plan span{color:var(--sub);font-size:15px}
+
+/* La clase: siempre oscura, pensada para verse acostada y de lejos. */
+#clase{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:#000;color:#fff;overflow:hidden;--tono:#ed1c24}
+#clase[open]{display:flex;flex-direction:column;padding:max(8px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+.cl-arriba{display:flex;gap:10px;align-items:center;justify-content:space-between;font-weight:700}
+#cl-fase{font:800 clamp(15px,3.6vmin,24px) Montserrat,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#d2ab67}
+#cl-queda{color:#c9d0d6;margin-left:auto}
+#cl-salir{min-width:44px;min-height:40px;border:1px solid #333;border-radius:10px;background:#15171b;color:#fff}
+#cl-fases{display:flex;gap:3px;height:7px;margin:8px 0}
+#cl-fases i{background:#24272e;border-radius:4px;overflow:hidden}
+#cl-fases b{display:block;height:100%;width:0;background:#d2ab67}
+.cl-medio{flex:1;min-height:0;display:grid;grid-template-columns:38% minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:clamp(12px,3vw,40px)}
+/* Panel de color: se distingue de lejos si se trabaja, se escucha o se descansa. */
+#cl-aro{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;border-radius:18px;background:var(--tono);text-align:center;overflow:hidden;position:relative}
+#clase[data-tipo=trabajo]{--tono:#b3121a}
+#clase[data-tipo=prep],#clase[data-tipo=cambio]{--tono:#7a5600}
+#clase[data-tipo=descanso]{--tono:#0f6134}
+#cl-estado{font:800 clamp(18px,9vmin,70px)/1.1 Montserrat,system-ui,sans-serif;text-transform:uppercase}
+#cl-num{font:800 clamp(64px,38vmin,330px)/1 Montserrat,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#clase[data-tipo=prep] #cl-num{font-size:clamp(48px,22vmin,180px);opacity:.85}
+#cl-sub{font-weight:700;font-size:clamp(15px,5vmin,34px)}
+.cl-barra{position:absolute;left:0;right:0;bottom:0;height:10px;background:#0006}
+.cl-barra i{display:block;height:100%;width:0;background:#fff}
+.cl-info{min-width:0;min-height:0;overflow:auto;display:flex;flex-direction:column;justify-content:safe center}
+.cl-info>*{flex:none}
+#cl-etiqueta{margin:0;color:#d2ab67;font-weight:800;text-transform:uppercase;letter-spacing:.08em;font-size:calc(clamp(14px,4.5vmin,30px)*var(--k,1))}
+#cl-nombre{margin:0;font:800 calc(clamp(28px,12vmin,100px)*var(--k,1))/1.08 Montserrat,system-ui,sans-serif;text-wrap:balance}
+#clase[data-tipo=prep] #cl-nombre{font-size:calc(clamp(24px,8.5vmin,70px)*var(--k,1))}
+#cl-como{margin:8px 0;font-size:calc(clamp(17px,5.6vmin,40px)*var(--k,1));line-height:1.25}
+#cl-como:empty,#cl-etiqueta:empty,#cl-sigue:empty{display:none}
+.cl-datos{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.cl-datos span{background:#1c1f25;border-radius:12px;padding:4px 12px;font:800 calc(clamp(18px,8vmin,60px)*var(--k,1))/1.2 Montserrat,system-ui,sans-serif}
+#cl-sigue{margin:8px 0 0;color:#c9d0d6;font-weight:700;font-size:calc(clamp(15px,5vmin,32px)*var(--k,1))}
+.cl-botones{display:grid;grid-template-columns:1fr 1.3fr 1.7fr 1fr;gap:8px;margin-top:8px}
+.cl-botones button,#cl-fin,#cl-vertical{min-height:48px;border:1px solid #333;border-radius:12px;background:#15171b;color:#fff;font-weight:700}
+#cl-pausa{background:#c1121a;border-color:#c1121a}
+#clase.pausada #cl-num{opacity:.4}
+#cl-final,#cl-gira{display:none;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
+#cl-final b{font:800 clamp(28px,9vmin,64px) Montserrat,system-ui,sans-serif;color:#d2ab67}
+#cl-fin,#cl-vertical{padding:0 28px}
+#clase.terminada .cl-medio,#clase.terminada .cl-botones{display:none}
+#clase.terminada #cl-final{display:flex}
+/* Teléfono de pie: se pide acostarlo, con la opción de seguir así. */
+@media (orientation:portrait){
+  #clase:not(.vertical-ok):not(.terminada) .cl-medio{display:none}
+  #clase:not(.vertical-ok):not(.terminada) #cl-gira{display:flex}
+  #clase.vertical-ok .cl-medio{grid-template-columns:1fr;grid-template-rows:42% minmax(0,1fr);text-align:center}
+  #clase.vertical-ok .cl-datos{justify-content:center}
+}
+#cl-gira span{font-size:72px;display:block;transform:rotate(90deg)}
+
+/* Encuesta y resumen */
+.en-estado{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.en-estado p{margin:0;min-width:0}
+.en-estado button,#en-cancelar{min-height:44px;border:1px solid var(--line);border-radius:999px;background:var(--card2);padding:0 14px;font-weight:700}
+.en-estado button{flex:none;font-size:14px}
+#en-cancelar{width:100%;margin-top:8px}
+.en-chips.dos{grid-template-columns:1fr 1fr}
+.en-chips small{font-weight:600;font-size:12px;color:var(--sub)}
+.en-chips button:disabled{opacity:.4;cursor:default}
+.en-mini{margin:10px 0 6px;color:var(--sub);font-size:15px}
+.en-preg{border:0;padding:0;margin:0 0 14px;min-width:0}
+.en-preg legend{font-weight:700;margin-bottom:6px;padding:0}
+.en-op{display:flex;flex-wrap:wrap;gap:6px}
+.en-op label{position:relative;flex:1 1 90px;display:flex}
+.en-op input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.en-op span{flex:1;display:grid;place-items:center;min-height:46px;padding:4px 8px;border:2px solid var(--line);border-radius:12px;background:var(--card);text-align:center;font-weight:600;font-size:15px;line-height:1.15}
+.en-op input:checked+span{border-color:var(--oro);background:var(--card2)}
+.en-op input:focus-visible+span{outline:3px solid var(--oro);outline-offset:2px}
+.en-aviso{border:2px solid var(--rojo);border-radius:14px;padding:12px;margin-bottom:14px}
+.en-aviso p{margin:4px 0 0;color:var(--sub)}
+.en-plan details{margin:0}
+.en-plan summary{gap:10px}
+.en-plan summary b{flex:1}
+.en-plan summary i{font-style:normal;font-weight:700;color:var(--sub)}
+.en-plan li{padding:2px 12px}
+.en-plan details span{display:block;padding-bottom:8px}
+.en-plan li.mio{border-color:var(--oro)}
+
+/* Explicación previa, micrófono, señales y cierre */
+#cl-mic{color:#8fd6a6;font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cl-guia{display:none;flex:1;min-height:0;overflow:auto;max-width:720px;width:100%;margin:0 auto;font-size:17px}
+#cl-guia h2{margin:6px 0 8px;font:800 24px Montserrat,system-ui,sans-serif;color:#d2ab67}
+#cl-guia ul{margin:0 0 8px;padding:0;list-style:none}
+#cl-guia li{margin-bottom:6px}
+#cl-guia dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:6px 0}
+#cl-guia dt{font-weight:700}
+#cl-guia dd{margin:0;color:#c9d0d6}
+#cl-guia .chico{color:#8b969f;font-size:14px}
+.rojo{color:#ff6b70}.azul{color:#6ea2ff}.verde{color:#4cc474}
+#cl-iniciar{position:sticky;bottom:0;width:100%;min-height:54px;border:0;border-radius:12px;background:#c1121a;color:#fff;font-weight:700;font-size:20px}
+#clase.guia #cl-guia{display:block}
+#clase.guia #cl-fases,#clase.guia .cl-medio,#clase.guia .cl-botones,#clase.guia #cl-gira{display:none!important}
+#cl-otros{margin:4px 0 0;color:#d2ab67;font-weight:700;font-size:calc(clamp(13px,3.4vmin,22px)*var(--k,1))}
+#cl-otros:empty{display:none}
+#cl-senal{position:absolute;inset:0;z-index:5;display:grid;place-items:center;font:800 clamp(56px,20vmin,180px) Montserrat,system-ui,sans-serif;color:#fff;pointer-events:none}
+#clase.terminada #cl-final{justify-content:safe center;overflow:auto;min-height:0}
+#cl-final p{margin:0}
+#cl-sentir{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:560px}
+#cl-sentir p{width:100%}
+#cl-sentir button{min-height:48px;padding:0 16px;border:1px solid #333;border-radius:12px;background:#15171b;color:#fff;font-weight:700}
+.en-chips button[data-g=objetivo][data-v=completo]{grid-column:1/-1;flex-direction:row;gap:8px}
+html:has(#clase[open]),html:has(#clase[open]) #entreno{overflow:hidden}
+#clase.guia #cl-fase,#clase.guia #cl-queda,#clase.terminada #cl-fase,#clase.terminada #cl-queda{visibility:hidden}
+@media (max-width:430px){.cl-botones button{font-size:14px;padding:0 2px}}
+.en-op.material label{flex:1 1 140px}
+p.en-aviso{margin-top:12px}
+.cl-cierre{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+#cl-estirar{min-height:48px;padding:0 20px;border:0;border-radius:12px;background:#0f6134;color:#fff;font-weight:700}
