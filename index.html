@@ -15,6 +15,7 @@
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preload" href="fonts/source-sans-3-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>try{const t=localStorage.getItem('pateos.tema.v1');if(t==='claro'||t==='oscuro')document.documentElement.dataset.tema=t}catch{}</script>
 <style>
 @font-face{font-family:Montserrat;font-weight:700;font-display:swap;src:url(fonts/montserrat-latin-700-normal.woff2) format("woff2")}
 @font-face{font-family:Montserrat;font-weight:800;font-display:swap;src:url(fonts/montserrat-latin-800-normal.woff2) format("woff2")}
@@ -25,8 +26,11 @@
   --bg:#0d0e11;--card:#181a1f;--card2:#21242b;--txt:#f5f6f7;--sub:#aab4bd;--line:#2d3139;
   --oro:#d2ab67;--rojo:#ed1c24;--ok:#4cc474;
 }
+/* Modo claro: el del teléfono, salvo que se elija uno en «Mi perfil». */
+:root{color-scheme:dark}
+:root[data-tema=claro]{color-scheme:light;--bg:#f4f6f7;--card:#fff;--card2:#eceff1;--txt:#14171b;--sub:#4d5d68;--line:#d8dee3;--oro:#765515;--rojo:#c1121a;--ok:#177a3b}
 @media (prefers-color-scheme:light){
-  :root{--bg:#f4f6f7;--card:#fff;--card2:#eceff1;--txt:#14171b;--sub:#4d5d68;--line:#d8dee3;--oro:#765515;--rojo:#c1121a;--ok:#177a3b}
+  :root:not([data-tema]){color-scheme:light;--bg:#f4f6f7;--card:#fff;--card2:#eceff1;--txt:#14171b;--sub:#4d5d68;--line:#d8dee3;--oro:#765515;--rojo:#c1121a;--ok:#177a3b}
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
@@ -204,6 +208,8 @@ body:not(.en-menu) .perfil{display:none}
 .elegir button{width:48px;height:48px;border:2px solid var(--line);border-radius:12px;background:var(--card);font-size:24px}
 .elegir button[aria-pressed="true"]{border-color:var(--txt)}
 .elegir i{display:block;width:24px;height:24px;margin:auto;border-radius:50%}
+#p-temas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+#p-temas button{width:auto;height:auto;min-height:48px;padding:4px;font-size:15px;font-weight:700}
 #miperfil .privado{margin:18px 0 30px}
 @media (max-width:350px){.cats button{font-size:13px}.cinta{font-size:11px}.marca h1{font-size:16px}.marca p{font-size:12.5px}.marca img{width:36px;height:36px}.marca .wrap{gap:8px}#instalar{padding:0 11px;font-size:15px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -347,6 +353,7 @@ body:not(.en-menu) .perfil{display:none}
       <label class="campo">Mi meta<input type="text" data-extra="meta" maxlength="80" autocomplete="off"></label>
     </div>
     <div class="panel" id="p-estilo" hidden>
+      <b>Modo</b><div class="elegir" id="p-temas" role="group" aria-label="Modo"><button type="button" data-tema="">Automático</button><button type="button" data-tema="claro">☀️ Claro</button><button type="button" data-tema="oscuro">🌙 Oscuro</button></div>
       <b>Mi ícono</b><div class="elegir" id="p-iconos" role="group" aria-label="Mi ícono"></div>
       <b>Mi color</b><div class="elegir" id="p-colores" role="group" aria-label="Mi color"></div>
     </div>
@@ -604,7 +611,18 @@ function estilo(){
   color ? document.documentElement.style.setProperty('--oro', color) : document.documentElement.style.removeProperty('--oro');
   $('quien').textContent = `${ICONOS.includes(x.icono) ? x.icono + ' ' : ''}${x.apodo || perfil.nombre} · ${grado()}`;
 }
+/* El modo es del teléfono: vale también en la entrada y para quien cambie de persona. */
+function marcarTema(){
+  const t = document.documentElement.dataset.tema || '';
+  [...$('p-temas').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.tema === t));
+}
+function ponerTema(t){
+  t ? document.documentElement.dataset.tema = t : delete document.documentElement.dataset.tema;
+  try { t ? localStorage.setItem('pateos.tema.v1', t) : localStorage.removeItem('pateos.tema.v1'); } catch {}
+  marcarTema();
+}
 function ficha(){
+  marcarTema();
   const x = extra();
   $('p-avatar').textContent = ICONOS.includes(x.icono) ? x.icono : ICONOS[0];
   $('p-nombre').textContent = perfil.nombre;
@@ -626,6 +644,7 @@ function panel(id){
 }
 $('p-iconos').innerHTML = ICONOS.map(i => `<button type="button">${i}</button>`).join('');
 $('p-colores').innerHTML = COLORES.map(([c, n]) => `<button type="button" data-color="${c}" aria-label="${n}"><i style="background:${c || '#d2ab67'}"></i></button>`).join('');
+$('p-temas').addEventListener('click', e => { const b = e.target.closest('button'); if (b) ponerTema(b.dataset.tema); });
 $('p-iconos').addEventListener('click', e => { const b = e.target.closest('button'); if (b) guardarExtra('icono', b.textContent); });
 $('p-colores').addEventListener('click', e => { const b = e.target.closest('button'); if (b) guardarExtra('color', b.dataset.color); });
 $('p-mas').addEventListener('input', e => { if (e.target.dataset.extra) guardarExtra(e.target.dataset.extra, e.target.value.trim()); });
