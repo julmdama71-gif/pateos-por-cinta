@@ -341,7 +341,7 @@ const NOMBRE_NIVEL = {basico:'Básico', intermedio:'Intermedio', avanzado:'Avanz
 
 /* ---------- Datos guardados en el teléfono ---------- */
 const AJUSTES = 'pateos.entreno.v1';
-const op = {nivel:'', dur:'30', voz:true, sonido:true, coreano:false, cuenta:'5', companero:false, mando:false, rodillas:false, munecas:false, espalda:false, ...leer(AJUSTES, {})};
+const op = {nivel:'', dur:'30', voz:true, sonido:true, coreano:false, companero:false, mando:false, rodillas:false, munecas:false, espalda:false, ...leer(AJUSTES, {})};
 op.dia = '';  /* vacío = el que toca */
 const guardarOp = () => escribir(AJUSTES, op);
 const quien = () => norm(perfil?.nombre || '');
@@ -387,9 +387,10 @@ const mayuscula = s => s.charAt(0).toUpperCase() + s.slice(1);
 const cuanto = (e, series) => `${series > 1 ? `${series} series de ` : ''}${e.t ? `${e.t} segundos` : `${e.r} repeticiones`}${e.lados ? ' por lado' : ''}`;
 const explicacion = (e, series, corta) => corta ? `${e.n}. ${mayuscula(cuanto(e, series))}.`
   : `${e.n}${e.otros ? `, también llamado ${e.otros}` : ''}. ${e.musculo ? `Trabaja: ${e.musculo}. ` : ''}${e.como} ${mayuscula(cuanto(e, series))}.`;
+const CUENTA_DESDE = 5;  /* segundos finales que se cuentan en voz alta */
 /* Lo que ya se entrenó antes se anuncia corto: menos espera y más actividad. */
 const VISTOS = () => `pateos.vistos.v1:${quien()}`;
-const tiempoHablar = texto => Math.max(7, Math.ceil(texto.split(/\s+/).length / 2.7) + Number(op.cuenta) + 1);
+const tiempoHablar = texto => Math.max(7, Math.ceil(texto.split(/\s+/).length / 2.7) + CUENTA_DESDE + 1);
 
 const suma = l => l.reduce((s, p) => s + p.dur, 0);
 function prep(e, fase, series, corta){
@@ -709,7 +710,6 @@ function pintarInicio(){
     <h3>5. Instructor y cuidados</h3>
     <div class="en-ints">${interruptor('sonido','Campana y pitidos')}${interruptor('voz','Voz del instructor')}${interruptor('coreano','Contar en coreano')}${interruptor('companero','Tengo instructor o compañero (suma caídas y defensa)')}</div>
     <div class="en-ints">${Object.entries(ZONAS).map(([id, z]) => interruptor(id, z[0])).join('')}</div>
-    <p class="en-mini">Cuenta regresiva en voz alta desde:</p><div class="en-chips dos">${boton('cuenta','5','5 segundos')}${boton('cuenta','3','3 segundos')}</div>
     <h3>Tu clase de hoy <small>${clase.dur} min · Día ${clase.dia}${saltos ? ` · ${saltos} saltos` : ''}</small></h3>
     <p class="en-objetivo"><b>Objetivo de hoy:</b> ${DIAS[clase.dia].objetivo}</p>
     <p class="en-mini">${total} ejercicios y al final Mi programa. Toca un bloque para ver qué lleva.</p>
@@ -908,7 +908,7 @@ function senal(e){
 function latido(){
   const p = pasos[i];
   if (!pausado) resta = Math.max(0, fin - performance.now());
-  const seg = Math.ceil(resta / 1000), pasado = p.dur * 1000 - resta, cuenta = Number(op.cuenta);
+  const seg = Math.ceil(resta / 1000), pasado = p.dur * 1000 - resta;
   if (p.tipo === 'trabajo' && !p.e.t){
     const n = Math.max(1, Math.min(p.e.r, Math.floor(pasado / (p.e.ritmo * 1000)) + 1));
     $('cl-num').textContent = n;
@@ -919,12 +919,12 @@ function latido(){
     $('cl-sub').textContent = p.tipo === 'prep' ? 'para empezar' : 'segundos';
     if (!pausado && ultimo.seg !== seg){
       ultimo.seg = seg;
-      if (seg > 0 && seg <= cuenta){ op.voz ? decir(CUENTA[seg]) : pitido(); }
+      if (seg > 0 && seg <= CUENTA_DESDE){ op.voz ? decir(CUENTA[seg]) : pitido(); }
       else if (p.tipo === 'trabajo' && seg === 10 && p.dur >= 25 && !p.e.reac) decir('Diez segundos.');
       else if (p.tipo === 'trabajo' && p.dur >= 45 && seg === Math.round(p.dur / 2)) decir('Vas a la mitad. Respira y cuida la forma.');
     }
   }
-  if (!pausado && p.tipo === 'trabajo' && p.e.reac && seg > cuenta && performance.now() >= senalEn){
+  if (!pausado && p.tipo === 'trabajo' && p.e.reac && seg > CUENTA_DESDE && performance.now() >= senalEn){
     apagarSenal(); senal(p.e); senalEn = performance.now() + (p.e.salta ? 2200 : 1600) + Math.random() * 2400;
   }
   $('cl-llena').style.width = `${100 * pasado / (p.dur * 1000)}%`;

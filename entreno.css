@@ -71,7 +71,6 @@
 .en-estado button,#en-cancelar{min-height:44px;border:1px solid var(--line);border-radius:999px;background:var(--card2);padding:0 14px;font-weight:700}
 .en-estado button{flex:none;font-size:14px}
 #en-cancelar{width:100%;margin-top:8px}
-.en-chips.dos{grid-template-columns:1fr 1fr}
 .en-chips small{font-weight:600;font-size:12px;color:var(--sub)}
 .en-chips button:disabled{opacity:.4;cursor:default}
 .en-mini{margin:10px 0 6px;color:var(--sub);font-size:15px}
