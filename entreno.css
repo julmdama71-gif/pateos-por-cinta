@@ -123,3 +123,11 @@ html:has(#clase[open]),html:has(#clase[open]) #entreno{overflow:hidden}
 p.en-aviso{margin-top:12px}
 .cl-cierre{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 #cl-estirar{min-height:48px;padding:0 20px;border:0;border-radius:12px;background:#0f6134;color:#fff;font-weight:700}
+
+/* Objetivo del día y detalle de cada bloque */
+.en-objetivo{margin:10px 0 0}
+.en-plan summary b small{display:block;color:var(--sub);font-weight:600;font-size:13.5px;line-height:1.25}
+.en-plan details ul{margin:0;padding:0 0 8px;list-style:none}
+.en-plan details ul li{background:none;border:0;border-top:1px solid var(--line);border-radius:0;margin:0;padding:7px 0}
+.en-plan details ul em{font-style:normal;color:var(--oro);font-weight:700;font-size:14px}
+.en-plan details ul li span{display:block;padding:0;font-size:14px;line-height:1.3}

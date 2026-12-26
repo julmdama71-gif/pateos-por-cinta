@@ -4,6 +4,8 @@
    (5, 10 o 15). El instructor explica, dice series y cantidad, cuenta y marca con trompeta.
 
    Criterios de diseño (propuesta, pendiente de validar por el maestro):
+   - Cada día tiene un objetivo y cada bloque una zona del cuerpo. No hay ejercicios de relleno.
+   - Pocos ejercicios: el tiempo se llena con series, no con más nombres. Se repiten las 4 semanas del bloque.
    - Calentamiento tipo RAMP. Nada de estiramiento sostenido antes de entrenar: se ofrece al terminar.
    - La progresión sube repeticiones, saltos y variantes; la semana fuerte pide menos descanso. El número de series lo limita el tiempo.
    - Saltos contados, al principio y en fresco. Isométricos para tendones con etapas de 4 semanas. */
@@ -187,11 +189,6 @@ const FUERZA = {
 };
 const MUSCULO = {sentadilla:'muslo', unaPierna:'muslo', bisagra:'glúteo y femoral', femoral:'femoral', aductor:'aductor', pantorrilla:'pantorrilla',
   empuje:'pecho', empujeArriba:'hombro', biceps:'bíceps', triceps:'tríceps', remo:'espalda', jalon:'espalda', abdomen:'abdomen', costado:'abdomen', flexor:'cadera'};
-/* Superseries: mientras trabaja un músculo descansa el otro. */
-const PARES_B = [['sentadilla','empuje'],['bisagra','remo'],['biceps','triceps'],['unaPierna','empujeArriba'],['femoral','jalon'],['aductor','abdomen'],['pantorrilla','costado']];
-const PARES_A = [['empuje','remo'],['biceps','triceps'],['empujeArriba','jalon'],['abdomen','flexor'],['costado','pantorrilla']];
-const PARES_C = [['sentadilla','abdomen'],['femoral','costado'],['unaPierna','flexor'],['bisagra','aductor'],['pantorrilla','abdomen']];
-
 /* ---------- Saltos (pliometría) ---------- r = contactos por serie */
 const SALTOS = [
   V(0,'Rebotes de tobillo','Brincos cortos con las rodillas casi rectas.',{r:15, ritmo:1, otros:'pogos'}),
@@ -262,17 +259,6 @@ const TENDONES = [
     [T('Pierna al lado sostenida sin apoyo', 12, APRIETA + 'Sostén la pierna extendida al lado.', {lados:true})]
   ]
 ];
-/* Trabajo ligero para completar el tiempo sin alargar descansos ni sumar carga. */
-const SUAVE = [
-  T('Elevaciones suaves de pierna', 30, 'Sube la pierna despacio, sin fuerza.', {lados:true}),
-  T('Sombra suave con pasos', 40, 'Golpes relajados mientras te mueves.'),
-  T('Caminar y respirar', 30, 'Camina en tu lugar y toma aire lento.'),
-  T('Círculos amplios de cadera', 30, 'Sube la rodilla y dibuja círculos.', {lados:true}),
-  T('Brazos sueltos', 30, 'Sacude y balancea los brazos sin tensión.')
-];
-const LENTAS = ['al frente','al lado','atrás'].map(hacia =>
-  R(`Elevación ${hacia} en cámara lenta`, 5, 6, 'Tres tiempos para subir, sostén y baja sin dejar caer.', {lados:true, descansa:45}));
-
 const CALMA = [
   T('Estiramiento de la parte de atrás de la pierna', 30, 'Talón adelante, baja desde la cadera con la espalda larga. Sin rebotes.', {otros:'femorales o isquios', lados:true}),
   T('Estiramiento de muslo', 30, 'De pie, lleva el talón al glúteo con las rodillas juntas.', {otros:'cuádriceps', lados:true}),
@@ -290,20 +276,64 @@ const ZONAS = {
   espalda: ['Cuidar espalda', /burpee|buenos días|peso muerto|oruga|ángeles|elevación de piernas|colgado|remo con mochila/i]
 };
 
-/* ---------- Duraciones y días ---------- segundos por fase; con «Mi programa» suman 30, 60 y 90 minutos exactos */
+/* ---------- Duraciones y días ---------- segundos por bloque; con «Mi programa» suman 30, 60 y 90 minutos exactos */
 const PROGRAMA = {30:300, 60:600, 90:900};
-const CALENTAMIENTO = {30:[35,80,150,90,50,45], 60:[50,140,190,160,100,80], 90:[60,180,220,200,140,100]};
-const CALIENTA = ['Saludo','Elevar temperatura','Lubricar articulaciones','Estiramiento en movimiento','Activar músculos','Subir la intensidad'];
+/* Cuántas técnicas lleva «Mi programa» y en cuántas vueltas. */
+const TECNICAS = {30:[3,1], 60:[5,2], 90:[6,2]};
+
+/* Calentamiento: siempre el mismo para cada día y pensado para lo que viene. Se toman en orden
+   los primeros que se puedan hacer; los últimos de cada lista son reemplazos. */
+const CALENTAMIENTO = [
+  ['Entrar en calor', {30:120, 60:200, 90:270}, {30:2, 60:2, 90:2}],
+  ['Articulaciones', {30:180, 60:270, 90:350}, {30:3, 60:4, 90:4}],
+  ['Preparar lo de hoy', {30:150, 60:250, 90:280}, {30:2, 60:3, 90:3}]
+];
+/* Cada bloque: nombre, para qué sirve, segundos según la duración y qué lleva. */
+const B = (nombre, para, t, tipo, que) => ({nombre, para, t:{30:t[0], 60:t[1], 90:t[2]}, tipo, que});
+const n = (a, b, c) => ({30:a, 60:b, 90:c});
 const DIAS = {
-  A: {nombre:'Potencia y velocidad', icono:'⚡', fases:[['Saltos',{30:270,60:540,90:720}], ['Velocidad de piernas',{30:210,60:600,90:900}],
-      ['Velocidad de reacción',{30:120,60:300,90:480}], ['Fuerza de apoyo',{30:450,60:840,90:1500}]]},
-  B: {nombre:'Músculo y fuerza', icono:'💪', fases:[['Tendones',{30:210,60:420,90:600}], ['Fuerza y músculo',{30:840,60:1860,90:2400}],
-      ['Piernas en cámara lenta',{30:0,60:0,90:600}]]},
-  C: {nombre:'Resistencia y piernas', icono:'🎯', fases:[['Precisión y equilibrio',{30:200,60:450,90:700}], ['Resistencia',{30:280,60:600,90:900}],
-      ['Piernas y abdomen',{30:390,60:870,90:1400}], ['Tendones',{30:180,60:360,90:600}]]}
+  A: {nombre:'Piernas explosivas', icono:'⚡', objetivo:'Patear y moverte más rápido y con más fuerza de salida.',
+    calienta: [['Saludo y respiración','Trote en tu lugar','Rodillas arriba'],
+      ['Tobillos','Rodillas','Cadera','Hombros y brazos'],
+      ['Balanceo de pierna al frente','Sentadillas lentas','Brincos cortos','Puente de glúteo']],
+    bloques: [
+      B('Potencia de piernas', 'Saltos contados y en fresco, para despegar más fuerte.', [270,480,720], 'saltos', n(2,2,3)),
+      B('Velocidad de patada', 'Subir y recoger la pierna lo más rápido posible.', [210,420,600], 'velocidad', n(1,2,3)),
+      B('Reacción', 'Responder al instante a un sonido o a un color.', [120,300,480], 'reaccion', n(1,2,2)),
+      B('Torso', 'El tronco firme que sostiene tus golpes y patadas.', [450,1080,1800], 'fuerza',
+        {30:[['empuje','remo']], 60:[['empuje','remo'],['abdomen','flexor']], 90:[['empuje','remo'],['empujeArriba','jalon'],['abdomen','flexor']]})
+    ]},
+  B: {nombre:'Fuerza completa', icono:'💪', objetivo:'Ganar músculo y fuerza, zona por zona, y cuidar los tendones.',
+    calienta: [['Saludo y respiración','Pasos de lado a lado','Trote en tu lugar'],
+      ['Cadera','Rodillas','Hombros y brazos','Codos y muñecas'],
+      ['Sentadillas lentas','Puente de glúteo','Oruga','Plancha corta']],
+    bloques: [
+      B('Tendones', 'Aguantar sin moverte, para proteger rodillas, talones y cadera.', [210,360,540], 'tendones', n(1,1,1)),
+      B('Piernas y glúteo', 'La base de todas tus posturas y patadas.', [420,960,1380], 'fuerza',
+        {30:[['sentadilla','bisagra']], 60:[['sentadilla','bisagra'],['unaPierna','femoral']], 90:[['sentadilla','bisagra'],['unaPierna','femoral']]}),
+      B('Pecho y espalda', 'Empujar y jalar en la misma medida.', [420,480,1140], 'fuerza',
+        {30:[['empuje','remo']], 60:[['empuje','remo']], 90:[['empuje','remo'],['empujeArriba','jalon']]}),
+      B('Brazos', 'Bíceps y tríceps, para agarres y golpes.', [0,480,540], 'fuerza', {60:[['biceps','triceps']], 90:[['biceps','triceps']]})
+    ]},
+  C: {nombre:'Aguante y equilibrio', icono:'🎯', objetivo:'Sostener la patada con equilibrio y no quedarte sin aire.',
+    calienta: [['Saludo y respiración','Pasos de lado a lado','Boxeo de sombra suave'],
+      ['Tobillos','Rodillas','Cadera','Cintura y espalda'],
+      ['Balanceo de pierna al lado','Equilibrio en un pie','Plancha corta','Puente de glúteo']],
+    bloques: [
+      B('Equilibrio y precisión', 'Controlar la pierna de apoyo y llegar justo donde quieres.', [180,420,600], 'precision', n(1,2,2)),
+      B('Aguante', 'Trabajar seguido sin perder la forma.', [240,540,900], 'resistencia', n(1,2,3)),
+      B('Piernas y abdomen', 'Piernas para aguantar la clase y un centro firme para no caerte al patear.', [420,1020,1700], 'fuerza',
+        {30:[['sentadilla','abdomen']], 60:[['sentadilla','unaPierna'],['abdomen','costado']], 90:[['sentadilla','unaPierna'],['femoral','aductor'],['abdomen','costado']]}),
+      B('Tendones', 'Aguantar sin moverte, para proteger rodillas, talones y cadera.', [210,300,400], 'tendones', n(1,1,1))
+    ]}
 };
-/* Cuántos ejercicios lleva cada fase de tiempo corrido. */
-const CUANTOS = {30:[1,2,5,3,1,1], 60:[1,3,7,4,2,2], 90:[1,4,8,5,3,3]};
+const PARA = Object.fromEntries([
+  ['Entrar en calor', 'Subir la temperatura poco a poco.'],
+  ['Articulaciones', 'Mover lo que hoy va a trabajar.'],
+  ['Preparar lo de hoy', 'Activar los músculos del entrenamiento de hoy.'],
+  ['Mi programa', 'Las técnicas de tu cinta, ya con el cuerpo listo.'],
+  ...Object.values(DIAS).flatMap(d => d.bloques.map(b => [b.nombre, b.para]))
+]);
 const SEMANAS = ['Base','Sube repeticiones','Semana fuerte','Descarga'];
 
 const NIVELES = ['basico','intermedio','avanzado'];
@@ -356,7 +386,7 @@ function temario(giro){
 const mayuscula = s => s.charAt(0).toUpperCase() + s.slice(1);
 const cuanto = (e, series) => `${series > 1 ? `${series} series de ` : ''}${e.t ? `${e.t} segundos` : `${e.r} repeticiones`}${e.lados ? ' por lado' : ''}`;
 const explicacion = (e, series, corta) => corta ? `${e.n}. ${mayuscula(cuanto(e, series))}.`
-  : `${e.n}${e.otros ? `, también llamado ${e.otros}` : ''}. ${e.como} ${mayuscula(cuanto(e, series))}.`;
+  : `${e.n}${e.otros ? `, también llamado ${e.otros}` : ''}. ${e.musculo ? `Trabaja: ${e.musculo}. ` : ''}${e.como} ${mayuscula(cuanto(e, series))}.`;
 /* Lo que ya se entrenó antes se anuncia corto: menos espera y más actividad. */
 const VISTOS = () => `pateos.vistos.v1:${quien()}`;
 const tiempoHablar = texto => Math.max(7, Math.ceil(texto.split(/\s+/).length / 2.7) + Number(op.cuenta) + 1);
@@ -388,9 +418,10 @@ function pasosDe(items, fase, series, pausa, vistos){
 
 /* Ajusta los segundos para que la fase dure lo que debe: con descansos y explicaciones.
    El trabajo solo se toca en las fases de tiempo corrido; las series nunca se quitan aquí. */
-function cuadrar(lista, meta, flexTrabajo){
+function cuadrar(lista, meta, flexTrabajo, masDescanso = 25){
   let falta = meta - suma(lista);
-  const grupos = [[p => p.tipo === 'descanso', 8, 25], [p => p.tipo === 'prep', 6, 6]];
+  /* La explicación nunca se acorta: se quita primero de los descansos y después del trabajo. */
+  const grupos = [[p => p.tipo === 'descanso', 8, masDescanso], [p => p.tipo === 'prep' && !p.intro, Infinity, 6]];
   if (flexTrabajo) grupos.push([p => p.tipo === 'trabajo' && p.e.t, 10, 30]);
   for (const [es, minimo, mas] of grupos){
     const l = lista.filter(es).map(p => ({p, tope: p.dur + mas}));
@@ -407,7 +438,7 @@ function cuadrar(lista, meta, flexTrabajo){
   if (falta > 8) lista.push({...ultimo, tipo:'descanso', dur: falta, libre:true});
   else if (falta > 0) ultimo.dur += falta;
   while (falta < 0){
-    const p = lista.reduce((m, q) => q.dur > m.dur ? q : m);
+    const p = lista.reduce((m, q) => q.tipo !== 'prep' && (m.tipo === 'prep' || q.dur > m.dur) ? q : m);
     p.dur--; falta++;
   }
   return lista;
@@ -425,9 +456,8 @@ function armarClase(){
   const iNivel = Math.min(tope, nivelTope(), op.nivel ? NIVELES.indexOf(op.nivel) : 2), nivel = NIVELES[iNivel];
   const m = momento(), dia = op.dia || m.dia, suave = cuidado(), paso = c?.paso || 0, chico = edad() < 12;
   const descarga = m.semana === 3;
-  let series = [2,3,3][iNivel] - (descarga && iNivel ? 1 : 0);
-  if (suave) series = Math.min(series, 2);
-  if (edad() < 6) series = 1;
+  /* Máximo de series: menos en básico, en descarga y en modo suave. */
+  const topeSeries = base => edad() < 6 ? 2 : Math.max(2, Math.min(base - (iNivel ? 0 : 1) - (descarga ? 1 : 0), suave ? 3 : base));
   const dif = suave ? 0 : Math.min(chico ? 1 : 2, iNivel + (paso >= 6 ? 1 : 0));
   const extraR = descarga ? 0 : m.semana, factor = 1 + (paso >= 6 ? paso - 6 : paso) * .05;
   const tiene = new Set(c?.material || []);
@@ -437,11 +467,11 @@ function armarClase(){
   const sirve = e => hay(e.usa) && (!e.pide || (e.pide === 'companero' ? op.companero : hay(e.pide)))
     && !(e.salto && !saltar) && !(chico && (e.usa === 'pesas' || e.n === 'Dominadas')) && !zonas.some(z => ZONAS[z][1].test(e.n));
   const vistos = new Set(leer(VISTOS(), [])), usados = new Set();
-  let giro = m.n + op.semilla;
+  /* Los ejercicios se mantienen las 4 semanas del bloque y cambian en el siguiente. */
   const rotar = lista => {
     const l = lista.filter(sirve);
     if (!l.length) return l;
-    const desde = giro++ % l.length;
+    const desde = m.bloque % l.length;
     return l.map((_, i) => l[(desde + i) % l.length]);
   };
   const reps = e => e.reac ? e : e.t ? {...e, t: Math.round(e.t * factor / 5) * 5 + (extraR ? 5 : 0)}
@@ -457,84 +487,68 @@ function armarClase(){
     /* Cada patrón empieza en una distinta, para repartir tu material. */
     const e = mejores[(m.bloque + Object.keys(FUERZA).indexOf(patron)) % mejores.length];
     usados.add(e.n);
-    return reps({...e, patron});
+    return reps({...e, musculo: MUSCULO[patron]});
   };
 
-  /* Fases de tiempo corrido: se reparte el tiempo entre sus ejercicios. */
-  const corrida = (lista, fase, meta, cuantos, maximo) => {
-    const elegidos = rotar(lista).filter(e => !usados.has(e.n)).slice(0, cuantos);
+  /* Anuncia el bloque: su primera explicación dice también para qué sirve. */
+  const anunciar = lista => {
+    const p = lista[0];
+    if (p) lista[0] = {...p, intro:true, dur: tiempoHablar(`Ahora, ${p.fase}. ${PARA[p.fase]} ${explicacion(p.e, p.series, p.corta)}`)};
+    return lista;
+  };
+
+  /* Calentamiento: el tiempo del bloque se reparte entre sus ejercicios. */
+  const catalogo = [...SALUDO, ...ELEVAR, ...MOVILIDAD, ...DINAMICO, ...ACTIVAR, ...POTENCIAR];
+  const calentar = CALENTAMIENTO.flatMap(([fase, tiempos, cuantos], i) => {
+    const meta = tiempos[dur];
+    const elegidos = DIAS[dia].calienta[i].map(x => catalogo.find(e => e.n === x)).filter(sirve).slice(0, cuantos[dur]);
     elegidos.forEach(e => usados.add(e.n));
     const turnos = elegidos.reduce((s, e) => s + (e.lados ? 2 : 1), 0);
     const fijo = elegidos.reduce((s, e) => s + tiempoHablar(explicacion(e, 1, vistos.has(e.n))) + (e.lados ? 6 : 0), 0);
-    const t = Math.max(12, Math.min(maximo, Math.round((meta - fijo) / turnos / 5) * 5));
-    return cuadrar(elegidos.flatMap(e => [prep({...e, t}, fase, 1, vistos.has(e.n)), ...trabajo({...e, t}, fase, 1, 1)]), meta, true);
-  };
-  /* Trabajo suave si sobra tiempo (material, zonas o semana de descarga). */
-  const rellenar = (lista, fase, meta) => {
-    const suaves = rotar(SUAVE);
-    for (let n = 0; n < 40 && suaves.length && meta - suma(lista) > 75; n++){
-      const e = suaves[n % suaves.length], libre = meta - suma(lista);
-      const x = {...e, t: Math.max(15, Math.min(e.t, Math.round((libre - 20) / (e.lados ? 2 : 1))))};
-      lista.push(prep(x, fase, 1, vistos.has(x.n)), ...trabajo(x, fase, 1, 1), descanso(x, fase, 1, 1, 10));
-      vistos.add(x.n);
+    const t = Math.max(12, Math.min(90, Math.round((meta - fijo) / turnos / 5) * 5));
+    return cuadrar(anunciar(elegidos.flatMap(e => [prep({...e, t}, fase, 1, vistos.has(e.n)), ...trabajo({...e, t}, fase, 1, 1)])), meta, true);
+  });
+
+  /* Un bloque de entrenamiento: pocos ejercicios, y el tiempo se llena con series y descanso.
+     grupos = cada uno es un ejercicio o dos que se alternan. maxSeries puede ser una función (saltos). */
+  const llenar = (fase, meta, grupos, maxSeries, pausaBase) => {
+    const l = grupos.filter(g => g.length);
+    if (!l.length) return [];
+    const series = l.map(() => 1);
+    const pausa = items => Math.round((pausaBase || items.at(-1).descansa || 45) * (suave ? 1.25 : 1));
+    const armar = () => anunciar(l.flatMap((items, j) => pasosDe(items, fase, series[j], pausa(items), vistos)));
+    while (l.length > 1 && suma(armar()) > meta + 60){ l.pop(); series.pop(); }
+    let subio = true;
+    while (subio){
+      subio = false;
+      l.forEach((_, j) => {
+        series[j]++;
+        const cabe = typeof maxSeries === 'function' ? maxSeries(series, j) : series[j] <= maxSeries;
+        if (cabe && suma(armar()) <= meta + 20) subio = true; else series[j]--;
+      });
     }
-    return lista;
-  };
-  /* Fases por series: se agregan bloques completos mientras quepan. */
-  const porSeries = (fase, meta, siguiente, prescritas, pausaBase, maxBloques = 30, extra = 0) => {
-    if (!meta) return [];
-    const lista = [], pausa = items => Math.round((pausaBase || items.at(-1).descansa || 45) * (suave ? 1.25 : 1));
-    let puestos = 0;
-    for (let n = 0; n < 30 && puestos < maxBloques && meta - suma(lista) > 40; n++){
-      const items = siguiente(n);
-      if (!items) continue;
-      let k = prescritas + extra, nuevos = pasosDe(items, fase, k, pausa(items), vistos);
-      const libre = () => meta - suma(lista) + 20;
-      if (suma(nuevos) > libre()){
-        if (lista.length && libre() < 110) break;
-        while (k > 1 && suma(nuevos) > libre()) nuevos = pasosDe(items, fase, --k, pausa(items), vistos);
-        if (lista.length && suma(nuevos) > libre()) break;
-      }
-      lista.push(...nuevos); puestos++;
-      items.forEach(e => { vistos.add(e.n); usados.add(e.n); });
-    }
-    rellenar(lista, fase, meta);
-    return lista.length ? cuadrar(lista, meta, false) : [];
-  };
-  /* Lo que usa tu material va primero, para que no se quede guardado. */
-  const conLoTuyo = l => { const k = l.findIndex(e => e.usa); if (k > 0) l.unshift(...l.splice(k, 1)); return l; };
-  const sueltos = lista => { const l = conLoTuyo(rotar(lista)).map(e => reps(e)); return n => l[n] ? [l[n]] : null; };
-  const pares = lista => n => {
-    if (n >= lista.length) return null;
-    const items = lista[n].map(variante).filter(Boolean);
-    return items.length ? items : null;
+    const lista = armar();
+    l.flat().forEach(e => { vistos.add(e.n); usados.add(e.n); });
+    const cabe = suma(lista) + lista.filter(p => p.tipo === 'descanso').length * 30;
+    return cuadrar(lista, Math.min(meta, cabe), false, 60);
   };
 
-  /* En el bloque de 4 semanas la fuerza pide menos descanso cada semana; la tercera suma una serie. */
-  const fuerza = lista => (f, meta) => porSeries(f, meta, pares(lista), series, [36,30,24,32][m.semana],
-    descarga ? Math.max(1, Math.round(meta / 450)) : 30, m.semana === 2 && !suave && iNivel ? 1 : 0);
-  const saltos = (fase, meta) => {
-    if (!saltar) return porSeries(fase, meta, sueltos(SIN_IMPACTO), series);
+  /* Lo que usa tu material va primero, para que no se quede guardado. */
+  const conLoTuyo = l => { const k = l.findIndex(e => e.usa); if (k > 0) l.unshift(...l.splice(k, 1)); return l; };
+  const sueltos = (lista, cuantos) => conLoTuyo(rotar(lista).filter(e => !usados.has(e.n))).slice(0, cuantos).map(e => [reps(e)]);
+
+  const saltos = (fase, meta, cuantos) => {
+    if (!saltar) return llenar(fase, meta, sueltos(SIN_IMPACTO, cuantos), topeSeries(5));
     const objetivo = Math.round([40,60,80][iNivel] * ({30:.6, 60:1, 90:1.25})[dur] * (descarga ? .5 : 1 + m.semana * .1));
     const l = SALTOS.filter(e => e.d <= dif && sirve(e));
     const altos = conLoTuyo(rotar(l.filter(e => e.d === dif))), bajos = conLoTuyo(rotar(l.filter(e => e.d < dif)));
-    const elegidos = [...bajos.slice(0, 1), ...altos, ...bajos.slice(1)].slice(0, dur === '30' ? 2 : dur === '60' ? 3 : 4)
+    const elegidos = [...bajos.slice(0, 1), ...altos, ...bajos.slice(1)].slice(0, cuantos)
       .map(e => ({...e, salto:true, r: e.r + (descarga ? 0 : m.semana), contactos: (e.r + (descarga ? 0 : m.semana)) * (e.lados ? 2 : 1)}));
-    const series_ = elegidos.map(() => 1);
-    const armar = () => elegidos.flatMap((e, j) => pasosDe([e], fase, series_[j], 40, vistos));
-    const contactos = () => elegidos.reduce((t, e, j) => t + e.contactos * series_[j], 0);
-    for (let n = 0; n < 24 && elegidos.length; n++){
-      const j = n % elegidos.length;
-      if (contactos() + elegidos[j].contactos / 2 > objetivo || series_[j] >= 5) continue;
-      series_[j]++;
-      if (suma(armar()) > meta + 20) series_[j]--;
-    }
-    const lista = armar();
-    elegidos.forEach(e => usados.add(e.n));
-    rellenar(lista, fase, meta);
-    return lista.length ? cuadrar(lista, meta, false) : [];
+    /* El tope de series lo marcan los saltos totales del día. */
+    return llenar(fase, meta, elegidos.map(e => [e]),
+      (series, j) => series[j] <= 5 && elegidos.reduce((t, e, k) => t + e.contactos * series[k], 0) - elegidos[j].contactos / 2 <= objetivo, 40);
   };
-  /* Tendones: rodilla y talón se alternan (mientras una trabaja, la otra descansa); después, cadera. */
+  /* Tendones: rodilla y talón se alternan (mientras una trabaja, la otra descansa); en clases largas, cadera. */
   const tendon = z => {
     for (let etapa = suave ? 0 : m.etapa; etapa >= 0; etapa--){
       const l = TENDONES[z][etapa].filter(e => sirve(e) && !usados.has(e.n));
@@ -542,47 +556,43 @@ function armarClase(){
     }
     return null;
   };
-  const tendones = (fase, meta) => porSeries(fase, meta, n => {
-    const items = (n === 0 ? [0, 1] : n === 1 ? [2] : []).map(tendon).filter(Boolean);
-    return items.length ? items : null;
-  }, Math.max(1, series), 30);
   /* Alterna oído y vista; el doble pitido pide salto solo a quien puede saltar. */
-  const reaccion = () => {
-    /* Los pitidos van siempre; la voz de derecha o izquierda entra cuando hay tiempo. */
-    const oido = REACCION.filter(e => e.reac === 'tono' || e.reac === 'voz');
-    const vista = rotar(REACCION.filter(e => e.reac === 'color' || e.reac === 'salida'));
-    const l = oido.flatMap((e, k) => [e, vista[k]]).filter(Boolean).map(e => e.reac === 'tono' && saltar
-      ? {...e, salta:true, como: e.como.replace('rodilla arriba con fuerza', 'salto fuerte hacia arriba y cae suave')} : e);
-    return n => l[n] ? [l[n]] : null;
+  const reaccion = cuantos => ['tono','color','salida'].map(r => REACCION.find(e => e.reac === r)).slice(0, cuantos)
+    .map(e => [e.reac === 'tono' && saltar ? {...e, salta:true, como: e.como.replace('rodilla arriba con fuerza', 'salto fuerte hacia arriba y cae suave')} : e]);
+
+  const armarBloque = (b, meta) => {
+    const c = b.que[dur];
+    if (b.tipo === 'saltos') return saltos(b.nombre, meta, c);
+    if (b.tipo === 'velocidad') return llenar(b.nombre, meta, sueltos(VELOCIDAD, c), topeSeries(6));
+    if (b.tipo === 'reaccion') return llenar(b.nombre, meta, reaccion(c), topeSeries(5), 30);
+    if (b.tipo === 'precision') return llenar(b.nombre, meta, sueltos(PRECISION, c), topeSeries(4));
+    if (b.tipo === 'resistencia') return llenar(b.nombre, meta, sueltos(RESISTENCIA, c), topeSeries(5));
+    if (b.tipo === 'tendones') return llenar(b.nombre, meta, (dur === '90' ? [[0,1],[2]] : [[0,1]]).map(g => g.map(tendon).filter(Boolean)), topeSeries(5), 30);
+    /* En las 4 semanas la fuerza pide menos descanso; la cuarta es de descarga. */
+    return llenar(b.nombre, meta, c.map(g => g.map(variante).filter(Boolean)), topeSeries(5), [36,30,24,32][m.semana]);
   };
-  const porDia = {
-    'Saltos': saltos,
-    'Velocidad de piernas': (f, meta) => porSeries(f, meta, sueltos(VELOCIDAD), series),
-    'Velocidad de reacción': (f, meta) => porSeries(f, meta, reaccion(), dur === '30' ? 1 : Math.min(series, 3), 30),
-    'Fuerza de apoyo': fuerza(PARES_A),
-    'Fuerza y músculo': fuerza(PARES_B),
-    'Piernas en cámara lenta': (f, meta) => porSeries(f, meta, sueltos(LENTAS), series),
-    'Precisión y equilibrio': (f, meta) => porSeries(f, meta, sueltos(PRECISION), Math.min(series, 3)),
-    'Resistencia': (f, meta) => porSeries(f, meta, sueltos(RESISTENCIA), series),
-    'Piernas y abdomen': fuerza(PARES_C),
-    'Tendones': tendones
-  };
-  const calentar = [SALUDO, ELEVAR, MOVILIDAD, DINAMICO, ACTIVAR, POTENCIAR].flatMap((l, i) =>
-    corrida(l.filter(e => !(chico && e.usa)), CALIENTA[i], CALENTAMIENTO[dur][i], CUANTOS[dur][i], 90));
-  /* Lo que se entrena hoy no repite ejercicios del calentamiento. */
-  const cuerpo = DIAS[dia].fases.flatMap(([fase, tiempos]) => porDia[fase](fase, tiempos[dur]));
-  /* Si alguna fase quedó sin ejercicios (material o zonas), su tiempo pasa a descanso al final. */
-  const meta = dur * 60 - PROGRAMA[dur], sobra = meta - suma(calentar) - suma(cuerpo);
-  if (sobra > 0) cuerpo.push(...cuadrar(rellenar([], 'Técnica suave', sobra), sobra, true));
+  /* Si un bloque se queda sin ejercicios (material o zonas), su tiempo pasa al siguiente. */
+  let pendiente = 0;
+  const cuerpo = [];
+  DIAS[dia].bloques.filter(b => b.t[dur]).forEach(b => {
+    const meta = b.t[dur] + pendiente, lista = armarBloque(b, meta);
+    pendiente = meta - suma(lista);
+    cuerpo.push(...lista);
+  });
+  /* Lo que sobre al final se reparte parejo entre todos los descansos del entrenamiento. */
+  if (pendiente > 0 && cuerpo.length){
+    const cuantos = cuerpo.filter(p => p.tipo === 'descanso').length || 1;
+    cuadrar(cuerpo, suma(cuerpo) + pendiente, false, Math.ceil(pendiente / cuantos));
+  }
 
   const programa = (() => {
-    const todo = temario(leer(HISTORIAL(), []).length), total = PROGRAMA[dur], cuantos = Math.max(2, Math.round(total / 80));
-    const elegidos = Array.from({length: cuantos}, (_, i) => todo[i % todo.length]);
-    const fijo = elegidos.reduce((s, e) => s + tiempoHablar(explicacion(e, 1, vistos.has(e.n))), 0);
-    const t = Math.max(20, Math.round((total - fijo) / cuantos / 5) * 5);
-    return cuadrar(elegidos.flatMap(e => [prep({...e, t}, 'Mi programa', 1, vistos.has(e.n)), ...trabajo({...e, t}, 'Mi programa', 1, 1)]), total, true);
+    const [cuantos, vueltas] = TECNICAS[dur], total = PROGRAMA[dur];
+    const elegidos = temario(leer(HISTORIAL(), []).length * cuantos).slice(0, cuantos);
+    const fijo = elegidos.reduce((s, e) => s + tiempoHablar(explicacion(e, vueltas, vistos.has(e.n))), 0);
+    const t = Math.max(20, Math.round((total - fijo - cuantos * vueltas * 20) / (cuantos * vueltas) / 5) * 5);
+    return cuadrar(anunciar(elegidos.flatMap(e => pasosDe([{...e, t}], 'Mi programa', vueltas, 20, vistos))), total, true);
   })();
-  return {dur, nivel, dia, semana: m.semana, bloque: m.bloque, series, pasos: [...calentar, ...cuerpo, ...programa]};
+  return {dur, nivel, dia, semana: m.semana, bloque: m.bloque, pasos: [...calentar, ...cuerpo, ...programa]};
 }
 /* Estiramiento sostenido: fuera del tiempo de clase, para después. */
 function armarEstiramiento(){
@@ -649,7 +659,6 @@ const contar = (n, v) => !op.coreano ? String(n) : n <= 10 ? KO[n-1][v] : n <= 2
 /* ---------- Pantalla de preparación ---------- */
 const caja = $('entreno-cuerpo'), hoja = $('entreno');
 let clase = null;
-op.semilla = Math.floor(Math.random() * 1000);
 const boton = (grupo, id, texto, icono, apagado) =>
   `<button type="button" data-g="${grupo}" data-v="${id}" aria-pressed="${String(op[grupo]) === id}"${apagado ? ' disabled' : ''}>${icono ? `<span aria-hidden="true">${icono}</span>` : ''}${texto}</button>`;
 const interruptor = (id, texto) => `<label class="en-int"><input type="checkbox" data-int="${id}"${op[id] ? ' checked' : ''}>${texto}</label>`;
@@ -667,10 +676,10 @@ function pintarInicio(){
   const redondo = v => v < 10 ? Math.round(v * 2) / 2 : Math.round(v);
   const fases = [...new Set(clase.pasos.map(p => p.fase))].map(f => {
     const l = clase.pasos.filter(p => p.fase === f);
-    return {f, min: suma(l) / 60, nombres: [...new Set(l.filter(p => p.tipo === 'trabajo').map(p => p.e.n))]};
+    const ejercicios = [...new Map(l.filter(p => p.tipo === 'trabajo').map(p => [p.e.n, p])).values()];
+    return {f, min: suma(l) / 60, ejercicios};
   });
-  const calentar = fases.filter(f => CALIENTA.includes(f.f)), resto = fases.filter(f => !CALIENTA.includes(f.f));
-  if (calentar.length) resto.unshift({f:'Calentamiento', min: calentar.reduce((s, f) => s + f.min, 0), nombres: calentar.flatMap(f => f.nombres)});
+  const total = fases.reduce((s, f) => s + (f.f === 'Mi programa' ? 0 : f.ejercicios.length), 0);
   const saltos = clase.pasos.filter(p => p.tipo === 'trabajo' && p.e.contactos).reduce((s, p) => s + p.e.r, 0);
   const material = c.material || [];
   caja.innerHTML = `<div class="wrap en-inicio">
@@ -689,7 +698,10 @@ function pintarInicio(){
     <div class="en-ints">${Object.entries(ZONAS).map(([id, z]) => interruptor(id, z[0])).join('')}</div>
     <p class="en-mini">Cuenta regresiva en voz alta desde:</p><div class="en-chips dos">${boton('cuenta','5','5 segundos')}${boton('cuenta','3','3 segundos')}</div>
     <h3>Tu clase de hoy <small>${clase.dur} min · Día ${clase.dia}${saltos ? ` · ${saltos} saltos` : ''}</small></h3>
-    <ol class="en-plan">${resto.map(f => `<li${f.f === 'Mi programa' ? ' class="mio"' : ''}><details><summary><b>${f.f === 'Mi programa' ? `Mi programa · cinta ${nombre(CINTAS[cintaPrograma()])}` : f.f}</b><i>${redondo(f.min)} min</i></summary><span>${f.nombres.join(' · ')}</span></details></li>`).join('')}</ol>
+    <p class="en-objetivo"><b>Objetivo de hoy:</b> ${DIAS[clase.dia].objetivo}</p>
+    <p class="en-mini">${total} ejercicios y al final Mi programa. Toca un bloque para ver qué lleva.</p>
+    <ol class="en-plan">${fases.map(f => `<li${f.f === 'Mi programa' ? ' class="mio"' : ''}><details><summary><b>${f.f === 'Mi programa' ? `Mi programa · cinta ${nombre(CINTAS[cintaPrograma()])}` : f.f}<small>${PARA[f.f]}</small></b><i>${redondo(f.min)} min</i></summary>
+      <ul>${f.ejercicios.map(p => `<li><strong>${p.e.n}</strong> <em>${p.series > 1 ? `${p.series} × ` : ''}${medida(p.e)}</em>${f.f === 'Mi programa' ? '' : `<span>${p.e.como}</span>`}</li>`).join('')}</ul></details></li>`).join('')}</ol>
     <button type="button" class="entrar" id="en-empezar">▶ Empezar clase</button>
     <p class="privado">Si sientes dolor, mareo o falta de aire fuera de lo normal, para. Los menores entrenan con un adulto presente. Plan pendiente de revisión por tu maestro. Tus datos se quedan en este teléfono.</p>
   </div>`;
@@ -815,7 +827,7 @@ function ir(n, demora = 0){
   resta = p.dur * 1000; fin = performance.now() + resta; ultimo = {};
   pausado = false; sala.classList.remove('pausada'); apagarSenal();
   pintarPaso(); callar();
-  if (p.tipo === 'prep') decir(`${i && pasos[i-1].fase !== p.fase ? `Ahora, ${p.fase}. ` : ''}${explicacion(e, p.series, p.corta)}`, demora);
+  if (p.tipo === 'prep') decir(`${p.intro ? `Ahora, ${p.fase}. ${PARA[p.fase]} ` : ''}${explicacion(e, p.series, p.corta)}`, demora);
   if (p.tipo === 'descanso'){
     const v = viene(i);
     decir(`Descanso, ${p.dur} segundos. ${v ? (v.e === e || v.serie > 1 ? `Viene ${v.e.n}, serie ${v.serie} de ${v.series}.` : `Sigue ${v.e.n}.`) : ''}`, demora);
@@ -842,7 +854,7 @@ function pintarPaso(){
   $('cl-estado').textContent = {prep:'Escucha', trabajo: p.lado || '¡Trabaja!', descanso:'Descansa', cambio:'Cambia'}[p.tipo];
   $('cl-etiqueta').textContent = p.tipo === 'descanso' ? (v ? 'Sigue' : 'Último descanso') : p.tipo === 'prep' ? 'Vas a hacer' : '';
   $('cl-nombre').textContent = e.n;
-  $('cl-otros').textContent = p.tipo === 'prep' && e.otros ? `También: ${e.otros}` : '';
+  $('cl-otros').textContent = p.tipo === 'prep' ? [p.intro && `Para qué: ${PARA[p.fase]}`, e.musculo && `Trabaja: ${e.musculo}`, e.otros && `También: ${e.otros}`].filter(Boolean).join(' · ') : '';
   $('cl-como').textContent = p.tipo === 'prep' ? e.como : '';
   $('cl-serie').textContent = `Serie ${m.serie}/${m.series}`;
   $('cl-meta').textContent = medida(e);
