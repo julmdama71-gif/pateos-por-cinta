@@ -396,9 +396,11 @@ const suma = l => l.reduce((s, p) => s + p.dur, 0);
 function prep(e, fase, series, corta){
   return {fase, e, series, corta, tipo:'prep', serie:1, dur: tiempoHablar(explicacion(e, series, corta))};
 }
+/* Ni la voz ni quien entrena alcanzan un conteo de menos de 1.2 segundos por repetición. */
+const ritmoDe = e => Math.max(e.ritmo, 1.2);
 function trabajo(e, fase, serie, series){
   return (e.lados ? ['Derecha','Izquierda'] : ['']).flatMap((lado, k) => {
-    const w = {fase, e, series, serie, lado, tipo:'trabajo', dur: e.t || Math.round(e.r * e.ritmo) + 1};
+    const w = {fase, e, series, serie, lado, tipo:'trabajo', dur: e.t || Math.ceil(e.r * ritmoDe(e)) + 2};
     return k ? [{fase, e, series, serie, lado, tipo:'cambio', dur:6}, w] : [w];
   });
 }
@@ -648,7 +650,7 @@ function campana(tipo){
 }
 const pitido = (frec = 880, dur = .12) => { if (op.sonido && audio) tono(frec, audio.currentTime + .01, dur, 'square', .14); };
 
-function decir(texto, demora = 0){
+function decir(texto, demora = 0, alEmpezar = null, rapidez = 1.05){
   if (!op.voz || !window.speechSynthesis) return;
   clearTimeout(vozEspera); speechSynthesis.cancel();
   vozEspera = setTimeout(() => {
@@ -658,7 +660,8 @@ function decir(texto, demora = 0){
     const v = voces.find(v => /MX|US|419/.test(v.lang)) || voces[0];
     if (v) u.voice = v;
     u.lang = v?.lang || 'es-MX';
-    u.rate = 1.05;
+    u.rate = rapidez;
+    u.onstart = alEmpezar;
     u.onend = () => finHabla = performance.now() + 700;
     speechSynthesis.speak(u);
   }, demora);
@@ -849,6 +852,7 @@ function ir(n, demora = 0){
   if (p.tipo === 'trabajo'){
     const d = campana('inicio');
     ultimo.desde = performance.now() + d;
+    ultimo.arranque = d;
     senalEn = ultimo.desde + 1500;
     if (!e.r && (p.lado || p.series > 1)) decir(`${p.lado}${p.series > 1 ? ` serie ${p.serie}` : ''}.`, d);
   }
@@ -910,10 +914,21 @@ function latido(){
   if (!pausado) resta = Math.max(0, fin - performance.now());
   const seg = Math.ceil(resta / 1000), pasado = p.dur * 1000 - resta;
   if (p.tipo === 'trabajo' && !p.e.t){
-    const n = Math.max(1, Math.min(p.e.r, Math.floor(pasado / (p.e.ritmo * 1000)) + 1));
-    $('cl-num').textContent = n;
-    $('cl-sub').textContent = `${op.coreano ? contar(n, 0) + ' · ' : ''}de ${p.e.r} ${p.e.contactos ? 'saltos' : 'repeticiones'}`;
-    if (!pausado && ultimo.rep !== n && performance.now() >= ultimo.desde){ ultimo.rep = n; if (op.voz) decir(contar(n, 1)); else pitido(660); }
+    /* El conteo arranca cuando termina la campana y avanza al ritmo del ejercicio. */
+    const t = pasado - ultimo.arranque;
+    const n = t < 0 ? 0 : Math.min(p.e.r, Math.floor(t / (ritmoDe(p.e) * 1000)) + 1);
+    const mostrar = k => {
+      $('cl-num').textContent = k;
+      $('cl-sub').textContent = `${op.coreano && k ? contar(k, 0) + ' · ' : ''}de ${p.e.r} ${p.e.contactos ? 'saltos' : 'repeticiones'}`;
+    };
+    if (!ultimo.rep) mostrar(0);
+    if (!pausado && n && ultimo.rep !== n){
+      ultimo.rep = n;
+      /* El número cambia cuando la voz empieza a decirlo; si la voz tarda, a los 0.4 s de todos modos. */
+      const ver = () => { if (pasos[i] === p && ultimo.rep === n) mostrar(n); };
+      if (op.voz && window.speechSynthesis){ decir(contar(n, 1), 0, ver, 1.2); setTimeout(ver, 400); }
+      else { pitido(660); ver(); }
+    }
   } else {
     $('cl-num').textContent = seg >= 100 ? `${Math.floor(seg/60)}:${String(seg % 60).padStart(2,'0')}` : seg;
     $('cl-sub').textContent = p.tipo === 'prep' ? 'para empezar' : 'segundos';
