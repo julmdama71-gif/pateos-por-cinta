@@ -1,7 +1,7 @@
 /* Pantalla de frase: sale tras la carga y al entrar a «Mi programa» o «Entrenamientos».
    Cada entrada es un texto o [texto, autor]. Ninguna se repite hasta que salgan todas. */
 (() => {
-  const SEGUNDOS = 5;
+  const SEGUNDOS = 6;
   const de = (autor, ...textos) => textos.map(t => [t, autor]);
   const CITAS = [
     /* Vida y muerte */

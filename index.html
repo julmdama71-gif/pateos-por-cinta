@@ -126,10 +126,10 @@ dialog::backdrop{background:#000c}
 #saludo-hora{font:800 21px/1.25 Montserrat,system-ui,sans-serif;overflow-wrap:anywhere}
 #saludo-frase{color:var(--sub)}
 #abrir-entreno{border-color:var(--oro)}
-#entreno{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--bg);color:var(--txt);overflow:auto}
+#entreno,#miperfil{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--bg);color:var(--txt);overflow:auto}
 .entreno-barra{display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--line)}
 .entreno-barra h2{margin:0;font:800 20px/1.2 Montserrat,system-ui,sans-serif}
-#entreno-volver{flex:none;min-height:44px;border:1px solid var(--line);border-radius:999px;background:var(--card);padding:0 16px;font-weight:700}
+#entreno-volver,#perfil-volver{flex:none;min-height:44px;border:1px solid var(--line);border-radius:999px;background:var(--card);padding:0 16px;font-weight:700}
 #entreno .obra{padding:60px 24px;text-align:center}
 #entreno .obra b{color:var(--oro)}
 #entreno .obra p{color:var(--sub)}
@@ -159,10 +159,7 @@ dialog::backdrop{background:#000c}
 .perfil{border-bottom:1px solid var(--line)}
 .perfil .wrap{flex-wrap:wrap;padding-top:4px;padding-bottom:4px;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:46px}
 #quien{font-weight:600;font-size:15px;min-width:0;overflow-wrap:anywhere}
-.acciones{flex:none;display:flex;gap:8px}
 .en-ascenso .de-alta{display:none}
-#subir{flex:none;min-height:40px;border:0;border-radius:999px;background:#c1121a;color:#fff;font-weight:700;padding:0 14px;font-size:14px}
-#cambiar{flex:none;min-height:40px;border:1px solid var(--line);border-radius:999px;background:var(--card);padding:0 14px;font-size:14px}
 footer{margin-top:28px;padding-bottom:calc(30px + env(safe-area-inset-bottom));color:var(--sub);font-size:14px;line-height:1.5}
 footer .nota{border-top:1px solid var(--line);padding-top:14px}
 details{margin:12px 0}
@@ -190,6 +187,24 @@ details p{margin:0 0 8px}
 #cita-autor:empty{display:none}
 @keyframes aparecer{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){#cita p{animation:none}}
+body:not(.en-menu) .perfil{display:none}
+#abrir-perfil{flex:none;min-height:44px;border:1px solid var(--line);border-radius:999px;background:var(--card);padding:0 14px;font-weight:700}
+.ficha{display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:18px;text-align:center}
+#p-avatar{font-size:64px;line-height:1.1}
+.ficha h3{margin:0;border:0;padding:0;font-size:22px;overflow-wrap:anywhere}
+.datos{margin:14px 0 0;display:grid;grid-template-columns:auto 1fr;gap:8px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.datos dt{color:var(--sub)}
+.datos dd{margin:0;font-weight:700;text-align:right;overflow-wrap:anywhere;min-width:0}
+.opciones{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.opciones button{min-width:0;min-height:88px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px;border:1px solid var(--line);border-radius:14px;background:var(--card);font-weight:700}
+.opciones button[aria-expanded="true"]{border-color:var(--oro)}
+.opciones span{font-size:30px;line-height:1}
+.panel{margin-top:14px}
+.elegir{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.elegir button{width:48px;height:48px;border:2px solid var(--line);border-radius:12px;background:var(--card);font-size:24px}
+.elegir button[aria-pressed="true"]{border-color:var(--txt)}
+.elegir i{display:block;width:24px;height:24px;margin:auto;border-radius:50%}
+#miperfil .privado{margin:18px 0 30px}
 @media (max-width:350px){.cats button{font-size:13px}.cinta{font-size:11px}.marca h1{font-size:16px}.marca p{font-size:12.5px}.marca img{width:36px;height:36px}.marca .wrap{gap:8px}#instalar{padding:0 11px;font-size:15px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -257,7 +272,7 @@ details p{margin:0 0 8px}
   </form>
 </section>
 
-<div class="perfil"><div class="wrap"><span id="quien"></span><span class="acciones"><button type="button" id="subir">Subir de cinta</button><button type="button" id="cambiar">Cambiar</button></span></div></div>
+<div class="perfil"><div class="wrap"><span id="quien"></span><button type="button" id="abrir-perfil">👤 Mi perfil</button></div></div>
 <div class="wrap" id="saludo"><p id="saludo-hora"></p><p id="saludo-frase"></p></div>
 <nav class="wrap" id="menu" aria-label="Menú principal">
   <button type="button" class="recuadro" id="ir-programa"><span aria-hidden="true">🥋</span>Mi programa</button>
@@ -311,6 +326,32 @@ details p{margin:0 0 8px}
 <dialog id="entreno" aria-labelledby="entreno-titulo">
   <div class="entreno-barra"><button type="button" id="entreno-volver">‹ Volver</button><h2 id="entreno-titulo">Entrenamientos</h2></div>
   <div class="obra"><span aria-hidden="true">🚧</span><b>En construcción</b><p>Aquí habrá algunos ejercicios, tips y más.</p></div>
+</dialog>
+
+<dialog id="miperfil" aria-labelledby="miperfil-titulo">
+  <div class="entreno-barra"><button type="button" id="perfil-volver" class="volver">‹ Volver</button><h2 id="miperfil-titulo">Mi perfil</h2></div>
+  <div class="wrap">
+    <div class="ficha"><span id="p-avatar" aria-hidden="true"></span><h3 id="p-nombre"></h3></div>
+    <dl class="datos" id="p-datos"></dl>
+    <div class="opciones">
+      <button type="button" data-panel="p-mas" aria-expanded="false"><span aria-hidden="true">✏️</span>Más datos</button>
+      <button type="button" data-panel="p-estilo" aria-expanded="false"><span aria-hidden="true">🎨</span>Personalizar</button>
+      <button type="button" id="subir"><span aria-hidden="true">⬆️</span>Subir de cinta</button>
+      <button type="button" id="cambiar"><span aria-hidden="true">🔁</span>Cambiar de persona</button>
+    </div>
+    <div class="panel" id="p-mas" hidden>
+      <label class="campo">Apodo<input type="text" data-extra="apodo" maxlength="24" autocomplete="off" placeholder="Así te saluda la app"></label>
+      <label class="campo">Mi dojang<input type="text" data-extra="dojang" maxlength="50" autocomplete="off"></label>
+      <label class="campo">Mi maestro<input type="text" data-extra="maestro" maxlength="50" autocomplete="off"></label>
+      <label class="campo">Entreno desde<input type="date" data-extra="desde"></label>
+      <label class="campo">Mi meta<input type="text" data-extra="meta" maxlength="80" autocomplete="off"></label>
+    </div>
+    <div class="panel" id="p-estilo" hidden>
+      <b>Mi ícono</b><div class="elegir" id="p-iconos" role="group" aria-label="Mi ícono"></div>
+      <b>Mi color</b><div class="elegir" id="p-colores" role="group" aria-label="Mi color"></div>
+    </div>
+    <p class="privado">Estos datos se guardan solo en este teléfono.</p>
+  </div>
 </dialog>
 
 <dialog id="cita" aria-labelledby="cita-texto" aria-describedby="cita-autor">
@@ -550,6 +591,56 @@ $('lista').addEventListener('change', e => {
 $('reset').addEventListener('click', () => {
   if (confirm('¿Borrar todo tu progreso?')) { aprendidas.clear(); escribir(claveProgreso(), []); pintar(); }
 });
+/* Mi perfil: datos de quien usa la app, lo que quiera añadir y su estilo. Todo en el teléfono. */
+const miperfil = $('miperfil');
+const ICONOS = ['🥋','🥊','🐉','🐅','🦅','🐺','🔥','⚡','🌊','🌙'];
+const COLORES = [['','Dorado'],['#e0565c','Rojo'],['#4a8fe0','Azul'],['#2fa35c','Verde'],['#9a70d6','Morado']];
+function claveExtra(){ return `pateos.extra.v1:${norm(perfil.nombre)}`; }
+const extra = () => leer(claveExtra(), {});
+const grado = () => perfil.rol === 'maestro' ? `Cinta negra ${perfil.grado}` : `Cinta ${nombre(CINTAS.find(c => c.id === perfil.cinta))}`;
+/* Color elegido y barra del menú. */
+function estilo(){
+  const x = extra(), color = COLORES.some(c => c[0] === x.color) ? x.color : '';
+  color ? document.documentElement.style.setProperty('--oro', color) : document.documentElement.style.removeProperty('--oro');
+  $('quien').textContent = `${ICONOS.includes(x.icono) ? x.icono + ' ' : ''}${x.apodo || perfil.nombre} · ${grado()}`;
+}
+function ficha(){
+  const x = extra();
+  $('p-avatar').textContent = ICONOS.includes(x.icono) ? x.icono : ICONOS[0];
+  $('p-nombre').textContent = perfil.nombre;
+  const todas = visibles().flatMap(i => claves(i, 'todo')), unicas = [...new Set(todas)];
+  const filas = [['Apodo', x.apodo], ['Edad', `${perfil.edad} años`], ['Rol', perfil.rol === 'maestro' ? 'Maestro' : 'Alumno'], ['Grado', grado()],
+    ['Progreso', `${unicas.filter(k => aprendidas.has(k)).length} de ${unicas.length} dominadas`],
+    ['Dojang', x.dojang], ['Maestro', x.maestro], ['Entreno desde', x.desde && x.desde.split('-').reverse().join('/')], ['Meta', x.meta]];
+  $('p-datos').innerHTML = filas.filter(f => f[1]).map(([a, b]) => `<dt>${a}</dt><dd>${esc(String(b))}</dd>`).join('');
+  [...$('p-iconos').children].forEach(b => b.setAttribute('aria-pressed', b.textContent === $('p-avatar').textContent));
+  [...$('p-colores').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.color === (x.color || '')));
+}
+function guardarExtra(campo, valor){ escribir(claveExtra(), {...extra(), [campo]: valor}); estilo(); ficha(); saludoNombre(); }
+function panel(id){
+  miperfil.querySelectorAll('[data-panel]').forEach(b => {
+    const abrir = b.dataset.panel === id && $(id).hidden;
+    b.setAttribute('aria-expanded', abrir);
+  });
+  miperfil.querySelectorAll('.panel').forEach(d => d.hidden = d.id !== id || !d.hidden);
+}
+$('p-iconos').innerHTML = ICONOS.map(i => `<button type="button">${i}</button>`).join('');
+$('p-colores').innerHTML = COLORES.map(([c, n]) => `<button type="button" data-color="${c}" aria-label="${n}"><i style="background:${c || '#d2ab67'}"></i></button>`).join('');
+$('p-iconos').addEventListener('click', e => { const b = e.target.closest('button'); if (b) guardarExtra('icono', b.textContent); });
+$('p-colores').addEventListener('click', e => { const b = e.target.closest('button'); if (b) guardarExtra('color', b.dataset.color); });
+$('p-mas').addEventListener('input', e => { if (e.target.dataset.extra) guardarExtra(e.target.dataset.extra, e.target.value.trim()); });
+miperfil.querySelectorAll('[data-panel]').forEach(b => b.addEventListener('click', () => panel(b.dataset.panel)));
+$('abrir-perfil').addEventListener('click', () => {
+  miperfil.querySelectorAll('.panel').forEach(d => d.hidden = true);
+  miperfil.querySelectorAll('[data-panel]').forEach(b => b.setAttribute('aria-expanded', false));
+  miperfil.querySelectorAll('[data-extra]').forEach(i => i.value = extra()[i.dataset.extra] || '');
+  ficha();
+  miperfil.showModal(); miperfil.scrollTop = 0;
+  history.pushState({perfil:true}, '');
+});
+$('perfil-volver').addEventListener('click', () => miperfil.close());
+miperfil.addEventListener('close', () => { if (history.state?.perfil) history.back(); });
+
 /* Acceso: sin correo ni contraseña, todo en el teléfono. No es una protección:
    el certificado solo se revisa por apariencia (ver certificado.js). */
 let ascenso = false;
@@ -560,6 +651,7 @@ function mostrarAcceso(ver, subiendo = false){
   $('acceso').hidden = !ver;
   document.body.classList.toggle('en-acceso', ver);
   if (!ver) return;
+  document.documentElement.style.removeProperty('--oro');
   $('cancelar').hidden = !perfil;
   $('f-nombre').value = perfil?.nombre || '';
   $('f-nac').value = '';
@@ -580,7 +672,7 @@ function entrar(p, nuevo){
   if (Array.isArray(guardado)) guardado.forEach(k => aprendidas.add(k));
   if (nuevo){ actual = CINTAS.findIndex(c => c.id === p.cinta); $('buscar').value = ''; guardarPrefs(); }
   actual = Math.min(actual, limite());
-  $('quien').textContent = `${p.nombre} · ${p.edad} años · ${p.rol === 'maestro' ? `Maestro · Cinta negra ${p.grado}` : `Alumno · ${nombre(CINTAS.find(c => c.id === p.cinta))}`}`;
+  estilo();
   $('subir').hidden = p.rol === 'maestro';
   $('buscar').placeholder = p.rol === 'alumno' ? 'Buscar en tus cintas' : 'Buscar en toda la tabla';
   mostrarAcceso(false);
@@ -638,9 +730,9 @@ $('blanca').addEventListener('click', () => {
   if (!$('form-acceso').reportValidity()) return;
   guardarPerfil({...datosEscritos(), cinta: 'blanca', rol: 'alumno'});
 });
-$('cambiar').addEventListener('click', () => mostrarAcceso(true));
-$('subir').addEventListener('click', () => mostrarAcceso(true, true));
-$('cancelar').addEventListener('click', () => mostrarAcceso(false));
+$('cambiar').addEventListener('click', () => { $('miperfil').close(); mostrarAcceso(true); });
+$('subir').addEventListener('click', () => { $('miperfil').close(); mostrarAcceso(true, true); });
+$('cancelar').addEventListener('click', () => { mostrarAcceso(false); estilo(); });
 const previo = leer(PERFIL, null);
 /* Los accesos anteriores, con cinta elegida a mano, tienen que pasar por el certificado. */
 if (previo?.nombre && (previo.cert || previo.cinta === 'blanca' && previo.rol === 'alumno') && CINTAS.some(c => c.id === previo.cinta)) entrar(previo, false);
@@ -680,6 +772,10 @@ const FRASES = [
   '¡Hapki! Manos a la obra.'
 ];
 const ULTIMA = 'pateos.frase.v1';
+function saludoNombre(hora = $('saludo-hora').textContent.split(',')[0]){
+  const apodo = leer(`pateos.extra.v1:${norm(perfil.nombre)}`, {}).apodo;
+  $('saludo-hora').textContent = `${hora}, ${apodo || perfil.nombre.split(/\s+/)[0]}`;
+}
 function saludar(){
   if (!perfil) return;
   const h = new Date().getHours();
@@ -688,7 +784,7 @@ function saludar(){
   let i = Math.floor(Math.random() * FRASES.length);
   if (i === antes) i = (i + 1) % FRASES.length;
   escribir(ULTIMA, i);
-  $('saludo-hora').textContent = `${hora}, ${perfil.nombre.split(/\s+/)[0]}`;
+  saludoNombre(hora);
   $('saludo-frase').textContent = FRASES[i];
 }
 saludar();
@@ -733,6 +829,7 @@ visor.addEventListener('close', () => { $('pantalla').innerHTML = ''; if (histor
 addEventListener('popstate', e => {
   if (visor.open) visor.close();
   if (entreno.open) entreno.close();
+  if ($('miperfil').open) $('miperfil').close();
   if ($('cita').open) $('cita').close();
   verMenu(!e.state?.programa && !e.state?.visor);
 });
@@ -777,7 +874,7 @@ if ('serviceWorker' in navigator){
   let pendiente = false, recargando = false;
   const recargar = () => {
     if (!pendiente || recargando || leyendo) return;
-    if (!document.hidden && (!$('acceso').hidden || visor.open || entreno.open || $('cita').open)) return;
+    if (!document.hidden && (!$('acceso').hidden || visor.open || entreno.open || $('miperfil').open || $('cita').open)) return;
     recargando = true; location.reload();
   };
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (habia) { pendiente = true; recargar(); } });
