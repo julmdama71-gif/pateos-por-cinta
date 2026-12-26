@@ -7,7 +7,7 @@ Funciona en el celular y sin internet una vez instalada.
 
 ## Entrada
 
-Se pide el nombre, la edad y una foto del certificado de grado. La foto se lee dentro del teléfono y no se guarda; de ella salen la cinta (kup) o el acceso de maestro (dan). Es una comprobación por apariencia: no demuestra que el certificado sea auténtico.
+Se pide el nombre, la fecha de nacimiento (solo se guarda la edad) y una foto del certificado de grado. La foto se lee dentro del teléfono y no se guarda; de ella salen la cinta (kup) o el acceso de maestro (dan). El certificado tiene que coincidir con el nombre o, si la letra cursiva no se lee, con la fecha de nacimiento impresa. Es una comprobación por apariencia: no demuestra que el certificado sea auténtico.
 
 El lector de texto es [Tesseract.js](https://github.com/naptha/tesseract.js) (Apache-2.0), incluido en `ocr/`.
 

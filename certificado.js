@@ -35,9 +35,25 @@ const CERTIFICADO = (() => {
     return apellidos.some(a => cerca(a, a.length >= 7 ? 2 : a.length >= 4 ? 1 : 0)) && cerca(primero, Math.floor(primero.length / 2));
   }
 
+  /* Segunda vía cuando el nombre en cursiva no se lee: la fecha de nacimiento (aaaa-mm-dd) impresa,
+     en números (15/03/2010, 15-03-10) o con el mes escrito (15 de marzo de 2010). */
+  const MESES = ['ENERO', 'FEBRERO', 'MARZO', 'ABRIL', 'MAYO', 'JUNIO', 'JULIO', 'AGOSTO', 'SEPTIEMBRE', 'OCTUBRE', 'NOVIEMBRE', 'DICIEMBRE'];
+  function coincideFecha(nacimiento, texto) {
+    const partes = /^(\d{4})-(\d\d)-(\d\d)$/.exec(nacimiento || '');
+    if (!partes) return false;
+    const [, anio, mes, dia] = partes.map(Number), nombreMes = MESES[mes - 1];
+    /* Dentro de un número el lector confunde O con 0 e I o L con 1. */
+    const t = plano(texto).split(' ').map(p => /\d/.test(p) ? p.replace(/[OQ]/g, '0').replace(/[IL]/g, '1') : p).join(' ');
+    if (new RegExp(`\\b0?${dia} 0?${mes} (${anio}|${String(anio).slice(2)})\\b`).test(t)) return true;
+    /* JUNIO y JULIO se distinguen por una letra: en esos no se tolera error. */
+    const margen = nombreMes.length > 5 ? 1 : 0;
+    return [...t.matchAll(new RegExp(`\\b0?${dia} (?:DE )?([A-Z]{4,}) (?:DE |DEL )?(?:ANO )?${anio}\\b`, 'g'))]
+      .some(m => distancia(m[1], nombreMes) <= margen);
+  }
+
   const reconocido = texto => { const p = plano(texto).split(' '); return FIJOS.filter(f => parecida(f, p)).length >= 4; };
 
-  function revisar(texto, nombreEscrito, textoNombre) {
+  function revisar(texto, nombreEscrito, textoNombre, nacimiento) {
     const t = plano(texto);
     const no = motivo => ({ok: false, motivo});
 
@@ -46,7 +62,8 @@ const CERTIFICADO = (() => {
 
     const nombre = plano(nombreEscrito).split(' ').filter(p => p.length > 1);
     if (nombre.length < 2) return no('Escribe tu nombre y al menos un apellido, como aparece en el certificado.');
-    if (!coincide(nombreEscrito, textoNombre)) return no('El nombre no coincide con el del certificado.');
+    if (!coincide(nombreEscrito, textoNombre) && !coincideFecha(nacimiento, texto))
+      return no('No coinciden el nombre ni la fecha de nacimiento con el certificado. Revisa cómo los escribiste.');
 
     const dan = t.match(/CINTA NEGRA\D{0,6}([1-9]) ?DAN\b/);
     if (dan) return {ok: true, rol: 'maestro', cinta: 'roja-av', grado: `${dan[1]} Dan`};
@@ -87,12 +104,12 @@ const CERTIFICADO = (() => {
 
   /* El lector entiende texto aunque la foto esté girada: se exige que cada cosa esté en su sitio
      ("El presente certifica" en horizontal, a la derecha, y "Global Hapkido" debajo). */
-  function derecha(data, c) {
-    const palabras = palabrasDe(data), pres = palabras.find(p => /presente/i.test(p.text));
-    if (!pres) return false;
-    const {x0, x1, y0, y1} = pres.bbox;
-    return x1 - x0 > (y1 - y0) * 2 && x0 > c.width * .4 &&
-      palabras.some(p => /requerimiento|mexicana|coordinac|global|association/i.test(p.text) && p.bbox.y0 > y1);
+  function derecha(data) {
+    const palabras = palabrasDe(data);
+    /* Sin exigir un lugar fijo en la foto: cada quien encuadra distinto. */
+    return palabras.filter(p => /presente|certifica(?!do)/i.test(p.text)).some(({bbox: {x0, x1, y0, y1}}) =>
+      x1 - x0 > (y1 - y0) * 2 &&
+      palabras.some(p => /requerimiento|mexicana|coordinac|global|association/i.test(p.text) && p.bbox.y0 > y1));
   }
 
   /* El nombre está justo encima de "El presente certifica". Se lee a varios tamaños. */
@@ -111,7 +128,7 @@ const CERTIFICADO = (() => {
   }
 
   /* Si el grado salió mal, se relee ampliado solo ese renglón. Solo vale si color y kup coinciden. */
-  async function releerGrado(lector, c, data, nombre, textoNombre) {
+  async function releerGrado(lector, c, data, nombre, textoNombre, nacimiento) {
     const kup = palabrasDe(data).find(p => /[KMR]UP\b/i.test(p.text));
     if (!kup) return null;
     const {x0, x1, y0, y1} = kup.bbox, a = y1 - y0;
@@ -121,14 +138,14 @@ const CERTIFICADO = (() => {
       await lector.setParameters({tessedit_pageseg_mode: modo});
       const w = c.width * ancho;
       const {data: d} = await lector.recognize(recorte(c, x1 - w + 8, y0 - a * .35, w, a * 1.7, escala));
-      const r = revisar(fijo + ' ' + d.text, nombre, textoNombre);
+      const r = revisar(fijo + ' ' + d.text, nombre, textoNombre, nacimiento);
       if (r.ok) return r;
     }
     return null;
   }
 
   /* Lee la foto dentro del teléfono. No la guarda ni la envía. */
-  async function leer(archivo, nombre, avisar = () => {}) {
+  async function leer(archivo, nombre, avisar = () => {}, nacimiento) {
     await cargar();
     const base = new URL('ocr/', location.href).href;
     const img = await createImageBitmap(archivo).catch(() => { throw new Error('Ese archivo no es una foto que se pueda abrir.'); });
@@ -145,12 +162,17 @@ const CERTIFICADO = (() => {
         const c = lienzo(img, giro);
         await lector.setParameters({tessedit_pageseg_mode: '3'});
         const {data} = await lector.recognize(c, {}, {blocks: true});
-        if (!reconocido(data.text) || !derecha(data, c)) { c.width = c.height = 0; continue; }
+        if (!reconocido(data.text) || !derecha(data)) { c.width = c.height = 0; continue; }
         avisar('Comprobando nombre y grado…');
         const textoNombre = await leerNombre(lector, c, data, nombre);
-        let resultado = revisar(data.text, nombre, textoNombre);
+        /* Si no salió el nombre ni la fecha, se relee toda la hoja con más contraste para buscar la fecha. */
+        if (!coincide(nombre, textoNombre) && !coincideFecha(nacimiento, data.text)) {
+          await lector.setParameters({tessedit_pageseg_mode: '3'});
+          data.text += ' \n ' + (await lector.recognize(recorte(c, 0, 0, c.width, c.height, 1))).data.text;
+        }
+        let resultado = revisar(data.text, nombre, textoNombre, nacimiento);
         if (!resultado.ok && /grado|kup/.test(resultado.motivo))
-          resultado = await releerGrado(lector, c, data, nombre, textoNombre) || resultado;
+          resultado = await releerGrado(lector, c, data, nombre, textoNombre, nacimiento) || resultado;
         c.width = c.height = 0;
         return resultado;
       }

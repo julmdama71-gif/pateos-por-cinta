@@ -1,6 +1,6 @@
 /* Sube el número de CACHE al publicar cambios. */
 const PREFIJO = 'pateos-';
-const CACHE = PREFIJO + 'v11';
+const CACHE = PREFIJO + 'v12';
 /* El lector de certificados pesa varios MB: se guarda al usarlo, en una caché que no se borra al actualizar.
    Cambiar el número solo si cambia algo de ocr/. */
 const LECTOR = 'lector-pateos-v1';

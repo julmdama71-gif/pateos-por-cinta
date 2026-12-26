@@ -237,8 +237,8 @@ details p{margin:0 0 8px}
     <label class="campo de-alta">Nombre y apellidos
       <input type="text" id="f-nombre" required maxlength="50" autocomplete="off" placeholder="Como aparece en tu certificado">
     </label>
-    <label class="campo de-alta">Edad
-      <input type="number" id="f-edad" required min="3" max="99" inputmode="numeric">
+    <label class="campo">Fecha de nacimiento
+      <input type="date" id="f-nac" required>
     </label>
     <fieldset class="foto-cert" aria-describedby="cert-ayuda">
       <legend>Foto de tu certificado de grado</legend>
@@ -248,7 +248,7 @@ details p{margin:0 0 8px}
       <input type="file" id="f-cert" accept="image/*" hidden>
     </fieldset>
     <p id="foto-lista" role="status"></p>
-    <p class="ayuda-cert" id="cert-ayuda">Tómala de frente, completa y con buena luz. Tu cinta sale del certificado; con cinta negra entras como maestro.</p>
+    <p class="ayuda-cert" id="cert-ayuda">Tómala de frente, completa y con buena luz. Tu cinta sale del certificado; con cinta negra entras como maestro. Si la letra cursiva del nombre no se lee, se comprueba tu fecha de nacimiento.</p>
     <p id="aviso-cert" role="status"></p>
     <button type="submit" class="entrar">Leer certificado y entrar</button>
     <button type="button" id="blanca" class="de-alta">Soy cinta blanca, aún sin certificado</button>
@@ -562,7 +562,7 @@ function mostrarAcceso(ver, subiendo = false){
   if (!ver) return;
   $('cancelar').hidden = !perfil;
   $('f-nombre').value = perfil?.nombre || '';
-  $('f-edad').value = perfil?.edad || '';
+  $('f-nac').value = '';
   quitarFoto();
   $('aviso-cert').textContent = '';
   scrollTo(0, 0);
@@ -599,7 +599,14 @@ function quitarFoto(){ $('f-camara').value = $('f-cert').value = ''; $('foto-lis
     $('aviso-cert').textContent = '';
   });
 });
-const datosEscritos = () => ({nombre: $('f-nombre').value.trim(), edad: +$('f-edad').value});
+/* De la fecha de nacimiento solo se guarda la edad. */
+const iso = (hoy, anios) => `${hoy.getFullYear() - anios}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
+$('f-nac').max = iso(new Date(), 3); $('f-nac').min = iso(new Date(), 99);
+function edadDe(nac){
+  const [a, m, d] = nac.split('-').map(Number), hoy = new Date();
+  return hoy.getFullYear() - a - (hoy.getMonth() + 1 < m || hoy.getMonth() + 1 === m && hoy.getDate() < d ? 1 : 0);
+}
+const datosEscritos = () => ({nombre: $('f-nombre').value.trim(), edad: edadDe($('f-nac').value)});
 function guardarPerfil(p){ escribir(PERFIL, p); entrar(p, true); saludar(); }
 let leyendo = false;
 function ocupado(si){
@@ -608,14 +615,14 @@ function ocupado(si){
 }
 $('form-acceso').addEventListener('submit', async e => {
   e.preventDefault();
-  if (leyendo) return;
-  const p = datosEscritos(), foto = $('f-camara').files[0] || $('f-cert').files[0], aviso = t => $('aviso-cert').textContent = t;
+  if (leyendo || !$('form-acceso').reportValidity()) return;
+  const nac = $('f-nac').value, p = datosEscritos(), foto = $('f-camara').files[0] || $('f-cert').files[0], aviso = t => $('aviso-cert').textContent = t;
   if (p.nombre.split(/\s+/).length < 2) { aviso('Escribe tu nombre y al menos un apellido.'); return $('f-nombre').focus(); }
   if (!foto) return aviso('Elige o toma la foto de tu certificado.');
   ocupado(true);
   aviso('Preparando el lector… la primera vez puede tardar y necesita internet.');
   try {
-    const r = await CERTIFICADO.leer(foto, p.nombre, aviso);
+    const r = await CERTIFICADO.leer(foto, p.nombre, aviso, nac);
     if (!r.ok) return aviso(r.motivo);
     if (ascenso && r.rol !== 'maestro' && CINTAS.findIndex(c => c.id === r.cinta) <= limite())
       return aviso(`Ese certificado es de ${r.grado}: no es superior a tu cinta actual.`);
@@ -637,7 +644,7 @@ $('cancelar').addEventListener('click', () => mostrarAcceso(false));
 const previo = leer(PERFIL, null);
 /* Los accesos anteriores, con cinta elegida a mano, tienen que pasar por el certificado. */
 if (previo?.nombre && (previo.cert || previo.cinta === 'blanca' && previo.rol === 'alumno') && CINTAS.some(c => c.id === previo.cinta)) entrar(previo, false);
-else { perfil = null; mostrarAcceso(true); if (previo?.nombre) { $('f-nombre').value = previo.nombre; $('f-edad').value = previo.edad || ''; } }
+else { perfil = null; mostrarAcceso(true); if (previo?.nombre) $('f-nombre').value = previo.nombre; }
 
 /* Saludo: según la hora, con una frase distinta cada vez que se abre la app. */
 const FRASES = [
