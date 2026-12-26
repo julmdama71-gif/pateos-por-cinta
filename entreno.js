@@ -1024,6 +1024,7 @@ function terminar(){
   if (estirando) hechoSeg = 0;
   campana('cierre');
   decir(estirando ? 'Listo. ¡Japki!' : 'Clase terminada. Muy buen trabajo. ¡Japki!', 2200);
+  window.mostrarCita?.();
 }
 /* El estiramiento sostenido va aparte, con el cuerpo ya caliente y sin nada que hacer después. */
 function estirar(){
