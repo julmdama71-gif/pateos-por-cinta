@@ -20,7 +20,10 @@
 #clase[open]{display:flex;flex-direction:column;padding:max(8px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
 .cl-arriba{display:flex;gap:10px;align-items:center;justify-content:space-between;font-weight:700}
 #cl-fase{font:800 clamp(15px,3.6vmin,24px) Montserrat,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#d2ab67}
-#cl-queda{color:#c9d0d6;margin-left:auto}
+#cl-queda{color:#c9d0d6;margin-left:auto;flex:none}
+#cl-fase{min-width:0;line-height:1.2}
+#cl-para{margin:0 0 8px;color:#c9d0d6;font-weight:600;font-size:clamp(15px,4.4vmin,28px);line-height:1.25}
+#clase.guia #cl-para,#clase.terminada #cl-para{display:none}
 #cl-salir{min-width:44px;min-height:40px;border:1px solid #333;border-radius:10px;background:#15171b;color:#fff}
 #cl-fases{display:flex;gap:3px;height:7px;margin:8px 0}
 #cl-fases i{background:#24272e;border-radius:4px;overflow:hidden}

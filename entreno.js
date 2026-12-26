@@ -284,9 +284,9 @@ const TECNICAS = {30:[3,1], 60:[5,2], 90:[6,2]};
 /* Calentamiento: siempre el mismo para cada día y pensado para lo que viene. Se toman en orden
    los primeros que se puedan hacer; los últimos de cada lista son reemplazos. */
 const CALENTAMIENTO = [
-  ['Entrar en calor', {30:120, 60:200, 90:270}, {30:2, 60:2, 90:2}],
-  ['Articulaciones', {30:180, 60:270, 90:350}, {30:3, 60:4, 90:4}],
-  ['Preparar lo de hoy', {30:150, 60:250, 90:280}, {30:2, 60:3, 90:3}]
+  ['Elevar la temperatura', {30:120, 60:200, 90:270}, {30:2, 60:2, 90:2}],
+  ['Lubricar articulaciones', {30:180, 60:270, 90:350}, {30:3, 60:4, 90:4}],
+  ['Activar los músculos', {30:150, 60:250, 90:280}, {30:2, 60:3, 90:3}]
 ];
 /* Cada bloque: nombre, para qué sirve, segundos según la duración y qué lleva. */
 const B = (nombre, para, t, tipo, que) => ({nombre, para, t:{30:t[0], 60:t[1], 90:t[2]}, tipo, que});
@@ -328,9 +328,9 @@ const DIAS = {
     ]}
 };
 const PARA = Object.fromEntries([
-  ['Entrar en calor', 'Subir la temperatura poco a poco.'],
-  ['Articulaciones', 'Mover lo que hoy va a trabajar.'],
-  ['Preparar lo de hoy', 'Activar los músculos del entrenamiento de hoy.'],
+  ['Elevar la temperatura', 'Entrar en calor antes de exigirle al cuerpo.'],
+  ['Lubricar articulaciones', 'Preparar las articulaciones que hoy van a trabajar.'],
+  ['Activar los músculos', 'Despertar los músculos del entrenamiento de hoy.'],
   ['Mi programa', 'Las técnicas de tu cinta, ya con el cuerpo listo.'],
   ...Object.values(DIAS).flatMap(d => d.bloques.map(b => [b.nombre, b.para]))
 ]);
@@ -352,6 +352,28 @@ const edad = () => perfil?.edad ?? 18;
 const cuidado = () => edad() < 12 || edad() >= 60 || !!condicion()?.suave;
 const nivelTope = () => condicion()?.suave ? 0 : edad() < 12 ? 1 : 2;
 const duraciones = () => edad() < 6 ? ['30'] : edad() < 12 ? ['30','60'] : ['30','60','90'];
+
+/* Lo que se ve y se oye durante la clase: qué hay que hacer en cada fase. */
+const HAZ = {
+  'Elevar la temperatura':'Muévete suave y sube el ritmo poco a poco, hasta entrar en calor.',
+  'Lubricar articulaciones':'Círculos lentos y amplios en cada articulación, sin forzar.',
+  'Activar los músculos':'Movimientos controlados para despertar lo que vas a usar hoy.',
+  'Potencia de piernas':'Pocas repeticiones, con toda la fuerza y caída suave. Usa bien el descanso.',
+  'Velocidad de patada':'Sube la pierna lo más rápido posible y recógela con control.',
+  'Reacción':'Espera en guardia y responde en cuanto oigas o veas la señal.',
+  'Torso':'Pecho, espalda y abdomen: baja lento y mantén el cuerpo firme.',
+  'Tendones':'Quédate quieto en la posición, aprieta fuerte y respira.',
+  'Piernas y glúteo':'Baja despacio, sube con fuerza y cuida la postura.',
+  'Pecho y espalda':'Empuja y jala con el recorrido completo, sin prisa.',
+  'Brazos':'Codos quietos y pegados; sube y baja con control.',
+  'Equilibrio y precisión':'Mira un punto fijo y ve despacio: lo que importa es llegar bien.',
+  'Aguante':'Mantén el ritmo sin parar y suelta el aire en cada movimiento.',
+  'Piernas y abdomen':'Baja despacio, aprieta el abdomen y no pierdas la forma.',
+  'Mi programa':'Las técnicas de tu cinta: primero la forma y después el ritmo.',
+  'Estiramiento final':'Estira sin rebotes y respira lento en cada posición.'
+};
+const etapaDe = f => CALENTAMIENTO.some(c => c[0] === f) ? 'Calentamiento' : f === 'Mi programa' || f === 'Estiramiento final' ? '' : 'Entrenamiento';
+const entrada = f => `Ahora, ${etapaDe(f) ? `${etapaDe(f)}: ` : ''}${f}. ${HAZ[f]} `;
 
 /* ---------- Armado de la clase ---------- */
 const NO_APTAS = /aire|salto|360|180|tornado|tijera|mortal/i;
@@ -496,7 +518,7 @@ function armarClase(){
   /* Anuncia el bloque: su primera explicación dice también para qué sirve. */
   const anunciar = lista => {
     const p = lista[0];
-    if (p) lista[0] = {...p, intro:true, dur: tiempoHablar(`Ahora, ${p.fase}. ${PARA[p.fase]} ${explicacion(p.e, p.series, p.corta)}`)};
+    if (p) lista[0] = {...p, intro:true, dur: tiempoHablar(entrada(p.fase) + explicacion(p.e, p.series, p.corta))};
     return lista;
   };
 
@@ -843,7 +865,7 @@ function ir(n, demora = 0){
   resta = p.dur * 1000; fin = performance.now() + resta; ultimo = {};
   pausado = false; sala.classList.remove('pausada'); apagarSenal();
   pintarPaso(); callar();
-  if (p.tipo === 'prep') decir(`${p.intro ? `Ahora, ${p.fase}. ${PARA[p.fase]} ` : ''}${explicacion(e, p.series, p.corta)}`, demora);
+  if (p.tipo === 'prep') decir((p.intro ? entrada(p.fase) : '') + explicacion(e, p.series, p.corta), demora);
   if (p.tipo === 'descanso'){
     const v = viene(i);
     decir(`Descanso, ${p.dur} segundos. ${v ? (v.e === e || v.serie > 1 ? `Viene ${v.e.n}, serie ${v.serie} de ${v.series}.` : `Sigue ${v.e.n}.`) : ''}`, demora);
@@ -863,16 +885,24 @@ function ir(n, demora = 0){
 /* El siguiente ejercicio que se va a hacer o explicar. */
 const viene = k => pasos.slice(k + 1).find(q => q.tipo === 'trabajo' || q.tipo === 'prep');
 const medida = e => (e.t ? `${e.t} s` : `${e.r} reps`) + (e.lados ? ' por lado' : '');
-/* En descanso la pantalla anuncia lo que sigue; la explicación solo se muestra mientras se explica. */
+/* «Calentamiento 2 de 3 · Lubricar articulaciones» */
+function rotulo(f){
+  const etapa = etapaDe(f);
+  if (!etapa) return f;
+  const l = fasesDe().filter(x => etapaDe(x) === etapa);
+  return `${etapa} ${l.indexOf(f) + 1} de ${l.length} · ${f}`;
+}
+/* En descanso la pantalla anuncia lo que sigue; cómo se hace se muestra al explicar y al trabajar. */
 function pintarPaso(){
   const p = pasos[i], v = p.tipo === 'descanso' && viene(i), m = v || p, e = m.e;
   sala.dataset.tipo = p.tipo;
-  $('cl-fase').textContent = p.fase;
+  $('cl-fase').textContent = rotulo(p.fase);
+  $('cl-para').textContent = `Qué hacer: ${HAZ[p.fase]}`;
   $('cl-estado').textContent = {prep:'Escucha', trabajo: p.lado || '¡Trabaja!', descanso:'Descansa', cambio:'Cambia'}[p.tipo];
-  $('cl-etiqueta').textContent = p.tipo === 'descanso' ? (v ? 'Sigue' : 'Último descanso') : p.tipo === 'prep' ? 'Vas a hacer' : '';
+  $('cl-etiqueta').textContent = p.tipo === 'descanso' ? (v ? (v.fase !== p.fase ? `Sigue: ${v.fase}` : 'Sigue') : 'Último descanso') : p.tipo === 'prep' ? 'Vas a hacer' : '';
   $('cl-nombre').textContent = e.n;
   $('cl-otros').textContent = p.tipo === 'prep' ? [p.intro && `Para qué: ${PARA[p.fase]}`, e.musculo && `Trabaja: ${e.musculo}`, e.otros && `También: ${e.otros}`].filter(Boolean).join(' · ') : '';
-  $('cl-como').textContent = p.tipo === 'prep' ? e.como : '';
+  $('cl-como').textContent = p.tipo === 'prep' || p.tipo === 'trabajo' ? e.como : '';
   $('cl-serie').textContent = `Serie ${m.serie}/${m.series}`;
   $('cl-meta').textContent = medida(e);
   const s = viene(i);
