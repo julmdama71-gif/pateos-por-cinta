@@ -1,7 +1,7 @@
 /* Entrenamientos: clase dictada.
    Encuesta (salud, condición y material) → plan de tres días (A potencia, B músculo, C resistencia) en bloques
    de 4 semanas (tres suben, una descarga) → clase de 30, 60 o 90 minutos que termina en «Mi programa»
-   (5, 10 o 15). El instructor explica, dice series y cantidad, cuenta y marca con trompeta.
+   (5, 10 o 15). El instructor explica, dice series y cantidad, cuenta y marca con campana de box.
 
    Criterios de diseño (propuesta, pendiente de validar por el maestro):
    - Cada día tiene un objetivo y cada bloque una zona del cuerpo. No hay ejercicios de relleno.
@@ -609,11 +609,12 @@ function prepararAudio(){
   const Ctx = window.AudioContext || window.webkitAudioContext;
   if (!audio && Ctx) audio = new Ctx();
   audio?.resume?.();
+  cargarCampana();
 }
 function tono(frec, inicio, dur, tipo, vol){
   const o = audio.createOscillator(), g = audio.createGain();
   o.type = tipo; o.frequency.setValueAtTime(frec * .94, inicio);
-  o.frequency.linearRampToValueAtTime(frec, inicio + .05);  /* la trompeta «sube» al arrancar */
+  o.frequency.linearRampToValueAtTime(frec, inicio + .05);
   g.gain.setValueAtTime(0, inicio);
   g.gain.linearRampToValueAtTime(vol, inicio + .02);
   g.gain.setValueAtTime(vol, inicio + dur - .04);
@@ -621,16 +622,28 @@ function tono(frec, inicio, dur, tipo, vol){
   o.connect(g).connect(audio.destination);
   o.start(inicio); o.stop(inicio + dur);
 }
-/* Trompeta de aire comprimido: sierras algo desafinadas. Devuelve cuánto dura, en milisegundos. */
-const TROMPETA = {clase:[.25,.25,.9], inicio:[.6], final:[.2,.3], cierre:[.25,.25,.25,1.1]};
-function trompeta(tipo){
+/* Campana de box: el archivo trae tres golpes, uno cada cuarto de segundo. Empezando más adelante
+   suenan dos o uno. «espera» es lo que aguarda la clase antes de seguir, en milisegundos. */
+const CAMPANA = {clase:{desde:0, espera:1300}, inicio:{desde:.5, espera:700}, final:{desde:.25, espera:900}, cierre:{desde:0, espera:2000}};
+let campanaBuf = null, campanaCarga = null;
+function cargarCampana(){
+  if (!audio || campanaCarga) return;
+  campanaCarga = fetch('sonidos/campana.mp3')
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+    .then(datos => new Promise((bien, mal) => audio.decodeAudioData(datos, bien, mal)))
+    .then(buf => { campanaBuf = buf; })
+    .catch(() => { campanaCarga = null; });  /* se vuelve a intentar en la siguiente clase */
+}
+function campana(tipo){
   if (!op.sonido || !audio) return 0;
-  let t = audio.currentTime + .02;
-  TROMPETA[tipo].forEach(dur => {
-    [370, 374, 466, 471, 554, 932].forEach(f => tono(f, t, dur, 'sawtooth', .11));
-    t += dur + .08;
-  });
-  return Math.round((t - audio.currentTime) * 1000);
+  const {desde, espera} = CAMPANA[tipo];
+  /* Si el audio aún no carga, al menos se oye un pitido. */
+  if (!campanaBuf){ pitido(880, .3); return 300; }
+  const fuente = audio.createBufferSource();
+  fuente.buffer = campanaBuf;
+  fuente.connect(audio.destination);
+  fuente.start(audio.currentTime + .01, desde);
+  return espera;
 }
 const pitido = (frec = 880, dur = .12) => { if (op.sonido && audio) tono(frec, audio.currentTime + .01, dur, 'square', .14); };
 
@@ -694,7 +707,7 @@ function pintarInicio(){
     <h3>3. ¿Qué tienes hoy?</h3><p class="en-mini">Marca tu material; los ejercicios se arman con eso.</p><div class="en-op material">${casillas('hoy', material, true)}</div>
     <h3>4. Intensidad</h3><div class="en-chips tres">${NIVELES.map((n, i) => `<button type="button" data-g="nivel" data-v="${n}" aria-pressed="${n === clase.nivel}"${i > tope ? ' disabled' : ''}>${NOMBRE_NIVEL[n]}</button>`).join('')}</div>
     <h3>5. Instructor y cuidados</h3>
-    <div class="en-ints">${interruptor('sonido','Trompeta y pitidos')}${interruptor('voz','Voz del instructor')}${interruptor('coreano','Contar en coreano')}${interruptor('companero','Tengo instructor o compañero (suma caídas y defensa)')}</div>
+    <div class="en-ints">${interruptor('sonido','Campana y pitidos')}${interruptor('voz','Voz del instructor')}${interruptor('coreano','Contar en coreano')}${interruptor('companero','Tengo instructor o compañero (suma caídas y defensa)')}</div>
     <div class="en-ints">${Object.entries(ZONAS).map(([id, z]) => interruptor(id, z[0])).join('')}</div>
     <p class="en-mini">Cuenta regresiva en voz alta desde:</p><div class="en-chips dos">${boton('cuenta','5','5 segundos')}${boton('cuenta','3','3 segundos')}</div>
     <h3>Tu clase de hoy <small>${clase.dur} min · Día ${clase.dia}${saltos ? ` · ${saltos} saltos` : ''}</small></h3>
@@ -810,7 +823,7 @@ function iniciar(){
   if (!enGuia) return;
   enGuia = false; sala.classList.remove('guia'); prepararAudio();
   pintarBarra();
-  ir(0, trompeta('clase'));
+  ir(0, campana('clase'));
   if (vertical() && !sala.classList.contains('vertical-ok')){ pausar(true); porGirar = true; }
 }
 
@@ -834,7 +847,7 @@ function ir(n, demora = 0){
   }
   if (p.tipo === 'cambio') decir(`Cambia a la ${p.lado.toLowerCase()}.`, demora);
   if (p.tipo === 'trabajo'){
-    const d = trompeta('inicio');
+    const d = campana('inicio');
     ultimo.desde = performance.now() + d;
     senalEn = ultimo.desde + 1500;
     if (!e.r && (p.lado || p.series > 1)) decir(`${p.lado}${p.series > 1 ? ` serie ${p.serie}` : ''}.`, d);
@@ -925,7 +938,7 @@ function latido(){
   });
   if (!pausado && resta <= 0){
     let demora = 0;
-    if (p.tipo === 'trabajo'){ hechoSeg += p.dur; if (i + 1 < pasos.length) demora = trompeta('final'); }
+    if (p.tipo === 'trabajo'){ hechoSeg += p.dur; if (i + 1 < pasos.length) demora = campana('final'); }
     else hechoSeg += p.dur;
     ir(i + 1, demora + (demora ? 100 : 0));
   }
@@ -964,7 +977,7 @@ function terminar(){
   $('cl-resumen').textContent = estirando ? 'Estiramiento completado. Toma agua.' : `${min} minutos de clase. Toma agua.`;
   $('cl-sentir').hidden = estirando; $('cl-estirar').hidden = estirando; $('cl-ajuste').textContent = '';
   if (estirando) hechoSeg = 0;
-  trompeta('cierre');
+  campana('cierre');
   decir(estirando ? 'Listo. ¡Japki!' : 'Clase terminada. Muy buen trabajo. ¡Japki!', 2200);
 }
 /* El estiramiento sostenido va aparte, con el cuerpo ya caliente y sin nada que hacer después. */
