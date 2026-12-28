@@ -672,19 +672,46 @@ function campana(tipo){
 }
 const pitido = (frec = 880, dur = .12) => { if (op.sonido && audio) tono(frec, audio.currentTime + .01, dur, 'square', .14); };
 
+/* Voz de IA: serena, femenina y nítida, a la manera de una inteligencia artificial de videojuego.
+   El navegador solo deja elegir entre las voces que trae el aparato; se escoge la mejor disponible.
+   Las voces «Natural» (Edge/Windows) y las de Google (Android/Chrome) son las que mejor suenan. */
+let vozElegida = null;
+function elegirVoz(){
+  const voces = (window.speechSynthesis?.getVoices() || []).filter(v => /^es\b|^es[-_]/i.test(v.lang));
+  const puntos = v => {
+    let p = 0;
+    if (/MX/i.test(v.lang)) p += 4; else if (/US|419/i.test(v.lang)) p += 3; else if (/ES/i.test(v.lang)) p += 1;
+    if (/natural|neural|online/i.test(v.name)) p += 8;
+    if (/google/i.test(v.name)) p += 4;
+    if (/dalia|paulina|sabina|elena|helena|monica|mónica|female|mujer|paloma|salome|salomé|marina|lucia|lucía|esperanza/i.test(v.name)) p += 3;
+    if (/jorge|raul|raúl|pablo|diego|carlos|juan|alvaro|álvaro|male\b|hombre|enrique|pedro/i.test(v.name)) p -= 5;
+    if (v.localService === false && !/natural|neural|online|google/i.test(v.name)) p -= 1;
+    return p;
+  };
+  vozElegida = voces.sort((a, b) => puntos(b) - puntos(a))[0] || null;
+  return vozElegida;
+}
+/* Las voces llegan después de abrir la página; sin esto la primera frase sale con la voz por omisión. */
+if (window.speechSynthesis){
+  elegirVoz();
+  speechSynthesis.addEventListener?.('voiceschanged', elegirVoz);
+}
+
 function decir(texto, demora = 0, alEmpezar = null, rapidez = 1.05){
   if (!op.voz || !window.speechSynthesis) return;
   clearTimeout(vozEspera); speechSynthesis.cancel();
   vozEspera = setTimeout(() => {
     vozEspera = 0;
     const u = new SpeechSynthesisUtterance(texto);
-    const voces = speechSynthesis.getVoices().filter(v => v.lang.startsWith('es'));
-    const v = voces.find(v => /MX|US|419/.test(v.lang)) || voces[0];
+    const v = vozElegida || elegirVoz();
     if (v) u.voice = v;
     u.lang = v?.lang || 'es-MX';
-    u.rate = rapidez;
+    /* Un poco más aguda y pausada que una voz normal: tono de IA tranquila y segura. */
+    u.rate = Math.min(rapidez, 1.25) * .96;
+    u.pitch = 1.12;
+    u.volume = 1;
     u.onstart = alEmpezar;
-    u.onend = () => finHabla = performance.now() + 700;
+    u.onend = u.onerror = () => finHabla = performance.now() + 700;
     speechSynthesis.speak(u);
   }, demora);
 }
