@@ -1,7 +1,7 @@
 /* Entrada con código ligado al nombre, sin servidor. El teléfono del maestro firma «cinta + nombre»
    con una llave que nunca sale de él; la app solo trae la llave pública para comprobar la firma.
    Mientras LLAVE_PUBLICA esté vacía, la app entra como siempre (certificado). */
-const LLAVE_PUBLICA = '';
+const LLAVE_PUBLICA = 'BOTavHUuunLQMLBBqhiFHKbzFT8_L5GRzVo9-K06HutQ40UhrVMVpNzmTYUKZBc5zVjV2_aepK5j6QTOgcaBVKE';
 
 const CODIGOS = (() => {
   const CINTAS_C = [['blanca','Blanca'],['amarilla','Amarilla'],['naranja','Naranja'],['naranja-av','Naranja Av.'],['verde','Verde'],
