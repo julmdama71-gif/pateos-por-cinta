@@ -164,6 +164,17 @@ dialog::backdrop{background:#000c}
 .perfil .wrap{flex-wrap:wrap;padding-top:4px;padding-bottom:4px;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:46px}
 #quien{font-weight:600;font-size:15px;min-width:0;overflow-wrap:anywhere}
 .en-ascenso .de-alta{display:none}
+/* Entrada con código (acceso-codigo.js): sustituye al certificado cuando hay servidor. */
+.solo-codigo{display:none}
+.con-codigo .solo-codigo{display:block}
+.con-codigo .solo-certificado,.con-codigo.en-ascenso .de-alta{display:none}
+.campo textarea{display:block;width:100%;margin-top:4px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--txt);font:inherit;font-weight:400;resize:vertical}
+#maestro{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;overflow:auto;background:var(--bg)}
+#maestro select{display:block;width:100%;min-height:48px;margin-top:4px;padding:0 10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--txt);font:inherit}
+#m-codigo,#m-publica{margin:14px 0 4px;padding:12px;border-radius:12px;background:var(--card);overflow-wrap:anywhere;user-select:all;font-family:ui-monospace,monospace;font-size:14px}
+#m-codigo:empty,#m-publica:empty{display:none}
+#maestro .abrir{width:100%;min-height:48px;margin-top:8px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-weight:700}
+#form-acceso .abrir-maestro{width:100%;min-height:44px;margin-top:8px;border:0;background:none;color:var(--sub);text-decoration:underline}
 footer{margin-top:28px;padding-bottom:calc(30px + env(safe-area-inset-bottom));color:var(--sub);font-size:14px;line-height:1.5}
 footer .nota{border-top:1px solid var(--line);padding-top:14px}
 details{margin:12px 0}
@@ -262,7 +273,10 @@ body:not(.en-menu) .perfil{display:none}
     <label class="campo">Fecha de nacimiento
       <input type="date" id="f-nac" required>
     </label>
-    <fieldset class="foto-cert" aria-describedby="cert-ayuda">
+    <label class="campo solo-codigo">Código que te dio tu maestro
+      <textarea id="f-codigo" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Pega aquí el código"></textarea>
+    </label>
+    <fieldset class="foto-cert solo-certificado" aria-describedby="cert-ayuda">
       <legend>Foto de tu certificado de grado</legend>
       <button type="button" id="tomar">📷 Tomar foto</button>
       <button type="button" id="elegir">📁 Subir archivo</button>
@@ -270,12 +284,14 @@ body:not(.en-menu) .perfil{display:none}
       <input type="file" id="f-cert" accept="image/*" hidden>
     </fieldset>
     <p id="foto-lista" role="status"></p>
-    <p class="ayuda-cert" id="cert-ayuda">Tómala de frente, completa y con buena luz. Tu cinta sale del certificado; con cinta negra entras como maestro. Si la letra cursiva del nombre no se lee, se comprueba tu fecha de nacimiento.</p>
+    <p class="ayuda-cert solo-certificado" id="cert-ayuda">Tómala de frente, completa y con buena luz. Tu cinta sale del certificado; con cinta negra entras como maestro. Si la letra cursiva del nombre no se lee, se comprueba tu fecha de nacimiento.</p>
     <p id="aviso-cert" role="status"></p>
     <button type="submit" class="entrar">Leer certificado y entrar</button>
-    <button type="button" id="blanca" class="de-alta">Soy cinta blanca, aún sin certificado</button>
+    <button type="button" id="blanca" class="de-alta solo-certificado">Soy cinta blanca, aún sin certificado</button>
     <button type="button" id="cancelar" hidden>Cancelar</button>
-    <p class="privado">La foto se lee dentro de tu teléfono: no se guarda ni se envía. Sin correo ni contraseña.</p>
+    <p class="privado solo-certificado">La foto se lee dentro de tu teléfono: no se guarda ni se envía. Sin correo ni contraseña.</p>
+    <p class="privado solo-codigo">El código va ligado a tu nombre y funciona sin internet. Sin correo ni contraseña.</p>
+    <button type="button" class="abrir-maestro">Soy el maestro: crear códigos</button>
   </form>
 </section>
 
@@ -399,6 +415,7 @@ body:not(.en-menu) .perfil{display:none}
       <button type="button" data-panel="p-estilo" aria-expanded="false"><span aria-hidden="true">🎨</span>Personalizar</button>
       <button type="button" id="subir"><span aria-hidden="true">⬆️</span>Subir de cinta</button>
       <button type="button" id="cambiar"><span aria-hidden="true">🔁</span>Cambiar de persona</button>
+      <button type="button" id="p-codigos" class="abrir-maestro"><span aria-hidden="true">🔑</span>Códigos</button>
     </div>
     <div class="panel" id="p-mas" hidden>
       <label class="campo">Apodo<input type="text" data-extra="apodo" maxlength="24" autocomplete="off" placeholder="Así te saluda la app"></label>
@@ -416,6 +433,29 @@ body:not(.en-menu) .perfil{display:none}
   </div>
 </dialog>
 
+<dialog id="maestro" aria-labelledby="maestro-titulo">
+  <div class="entreno-barra"><button type="button" id="m-volver" class="volver">‹ Volver</button><h2 id="maestro-titulo">Códigos de acceso</h2></div>
+  <div class="wrap">
+    <div id="m-sin-llave">
+      <p>Para dar códigos, este teléfono necesita su llave de maestro. Créala una sola vez, en el teléfono desde el que vas a repartirlos y con la app ya instalada.</p>
+      <button type="button" class="entrar" id="m-llave">Crear mi llave</button>
+    </div>
+    <div id="m-con-llave">
+      <div id="m-activar">
+        <p><b>Falta activar:</b> manda esta llave pública a quien publica la app. No es secreta.</p>
+        <p id="m-publica"></p>
+        <button type="button" class="abrir" id="m-copiar-publica">Copiar llave pública</button>
+      </div>
+      <label class="campo" style="margin-top:14px">Nombre y apellidos de la persona<input type="text" id="m-para" maxlength="50" autocomplete="off"></label>
+      <label class="campo">Su cinta<select id="m-cinta"></select></label>
+      <button type="button" class="entrar" id="m-crear">Crear código</button>
+      <p id="m-codigo"></p>
+      <button type="button" class="abrir" id="m-copiar" hidden>Copiar código</button>
+    </div>
+    <p id="m-aviso" role="status"></p>
+  </div>
+</dialog>
+
 <dialog id="cita" aria-labelledby="cita-texto" aria-describedby="cita-autor">
   <p id="cita-texto"></p>
   <p id="cita-autor"></p>
@@ -425,6 +465,7 @@ body:not(.en-menu) .perfil{display:none}
 <script src="datos.js"></script>
 <script src="videos.js"></script>
 <script src="certificado.js"></script>
+<script src="acceso-codigo.js"></script>
 <script>
 /* Patadas: fila «Técnicas de pateo (BAL CHAGI)» del mapa GHA. No reordenar: el progreso se guarda por posición. */
 const co = (...pasos) => ({pasos});
@@ -659,7 +700,7 @@ const ICONOS = ['🥋','🥊','🐉','🐅','🦅','🐺','🔥','⚡','🌊','�
 const COLORES = [['','Dorado'],['#e0565c','Rojo'],['#4a8fe0','Azul'],['#2fa35c','Verde'],['#9a70d6','Morado']];
 function claveExtra(){ return `pateos.extra.v1:${norm(perfil.nombre)}`; }
 const extra = () => leer(claveExtra(), {});
-const grado = () => perfil.rol === 'maestro' ? `Cinta negra ${perfil.grado}` : `Cinta ${nombre(CINTAS.find(c => c.id === perfil.cinta))}`;
+const grado = () => perfil.rol === 'maestro' ? ['Cinta negra', perfil.grado].filter(Boolean).join(' ') : `Cinta ${nombre(CINTAS.find(c => c.id === perfil.cinta))}`;
 /* Color elegido y barra del menú. */
 function estilo(){
   const x = extra(), color = COLORES.some(c => c[0] === x.color) ? x.color : '';
@@ -728,7 +769,7 @@ function mostrarAcceso(ver, subiendo = false){
   document.documentElement.style.removeProperty('--oro');
   $('cancelar').hidden = !perfil;
   $('f-nombre').value = perfil?.nombre || '';
-  $('f-nac').value = '';
+  $('f-nac').value = $('f-codigo').value = '';
   quitarFoto();
   $('aviso-cert').textContent = '';
   scrollTo(0, 0);
@@ -748,6 +789,7 @@ function entrar(p, nuevo){
   actual = Math.min(actual, limite());
   estilo();
   $('subir').hidden = p.rol === 'maestro';
+  $('p-codigos').hidden = p.rol !== 'maestro';
   $('buscar').placeholder = p.rol === 'alumno' ? 'Buscar en tus cintas' : 'Buscar en toda la tabla';
   mostrarAcceso(false);
   /* Se entra al menú; si la app solo se recargó estando en el programa, se queda ahí. */
@@ -784,6 +826,16 @@ $('form-acceso').addEventListener('submit', async e => {
   if (leyendo || !$('form-acceso').reportValidity()) return;
   const nac = $('f-nac').value, p = datosEscritos(), foto = $('f-camara').files[0] || $('f-cert').files[0], aviso = t => $('aviso-cert').textContent = t;
   if (p.nombre.split(/\s+/).length < 2) { aviso('Escribe tu nombre y al menos un apellido.'); return $('f-nombre').focus(); }
+  if (CODIGOS.activo){
+    ocupado(true);
+    aviso('Comprobando tu código…');
+    try {
+      const r = await CODIGOS.canjear($('f-codigo').value, p.nombre, ascenso ? perfil.cinta : undefined);
+      guardarPerfil({...p, cinta: r.cinta, rol: r.rol, codigo: true});
+    } catch (err) { aviso(err.message); }
+    finally { ocupado(false); }
+    return;
+  }
   if (!foto) return aviso('Elige o toma la foto de tu certificado.');
   ocupado(true);
   aviso('Preparando el lector… la primera vez puede tardar y necesita internet.');
@@ -809,7 +861,7 @@ $('subir').addEventListener('click', () => { $('miperfil').close(); mostrarAcces
 $('cancelar').addEventListener('click', () => { mostrarAcceso(false); estilo(); });
 const previo = leer(PERFIL, null);
 /* Los accesos anteriores, con cinta elegida a mano, tienen que pasar por el certificado. */
-if (previo?.nombre && (previo.cert || previo.cinta === 'blanca' && previo.rol === 'alumno') && CINTAS.some(c => c.id === previo.cinta)) entrar(previo, false);
+if (previo?.nombre && (CODIGOS.activo ? previo.codigo : previo.cert || previo.cinta === 'blanca' && previo.rol === 'alumno') && CINTAS.some(c => c.id === previo.cinta)) entrar(previo, false);
 else { perfil = null; mostrarAcceso(true); if (previo?.nombre) $('f-nombre').value = previo.nombre; }
 
 /* Saludo: según la hora, con una frase distinta cada vez que se abre la app. */
