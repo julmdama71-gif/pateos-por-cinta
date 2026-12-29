@@ -789,7 +789,6 @@ function entrar(p, nuevo){
   actual = Math.min(actual, limite());
   estilo();
   $('subir').hidden = p.rol === 'maestro';
-  $('p-codigos').hidden = p.rol !== 'maestro';
   $('buscar').placeholder = p.rol === 'alumno' ? 'Buscar en tus cintas' : 'Buscar en toda la tabla';
   mostrarAcceso(false);
   /* Se entra al menú; si la app solo se recargó estando en el programa, se queda ahí. */

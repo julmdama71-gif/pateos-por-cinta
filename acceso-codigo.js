@@ -53,6 +53,12 @@ const CODIGOS = (() => {
   const llave = () => { try { return JSON.parse(localStorage.getItem(GUARDADA)); } catch { return null; } };
   $id('m-cinta').innerHTML = CODIGOS.CINTAS_C.map(([v, n]) => `<option value="${v}">${n}</option>`).join('');
 
+  /* El botón de códigos solo se ve en el teléfono que tiene la llave de esta app. Si no la tiene
+     (para crearla o reponerla), se entra tocando 5 veces seguidas el logo de arriba. */
+  const botones = () => { const mio = !!LLAVE_PUBLICA && llave()?.publica === LLAVE_PUBLICA;
+    document.querySelectorAll('.abrir-maestro').forEach(b => b.hidden = !mio); };
+  botones();
+
   function pintar(){
     const l = llave();
     $id('m-sin-llave').hidden = !!l;
@@ -70,7 +76,7 @@ const CODIGOS = (() => {
     if (llave()) return;
     try {
       localStorage.setItem(GUARDADA, JSON.stringify(await CODIGOS.crearLlave()));
-      pintar(); aviso('Llave creada en este teléfono.');
+      pintar(); botones(); aviso('Llave creada en este teléfono.');
     } catch { aviso('Este teléfono no pudo crear la llave.'); }
   });
   $id('m-crear').addEventListener('click', async () => {
@@ -83,7 +89,11 @@ const CODIGOS = (() => {
   $id('m-copiar').addEventListener('click', () => copiar($id('m-codigo').textContent));
   $id('m-copiar-publica').addEventListener('click', () => copiar($id('m-publica').textContent));
   $id('m-volver').addEventListener('click', () => panel.close());
-  document.querySelectorAll('.abrir-maestro').forEach(b => b.addEventListener('click', () => {
-    $id('miperfil').close(); aviso(''); pintar(); panel.showModal();
-  }));
+  const abrir = () => { $id('miperfil').close(); aviso(''); pintar(); panel.showModal(); };
+  document.querySelectorAll('.abrir-maestro').forEach(b => b.addEventListener('click', abrir));
+  let toques = [];
+  document.querySelector('.marca img').addEventListener('click', () => {
+    toques = [...toques.filter(t => Date.now() - t < 3000), Date.now()];
+    if (toques.length >= 5){ toques = []; abrir(); }
+  });
 })();
